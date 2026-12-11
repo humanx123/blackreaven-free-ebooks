@@ -1,4 +1,4 @@
-const CACHE = 'blackreaven-web-shell-v1';
+const CACHE = 'blackreaven-web-shell-v2';
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const base = new URL('./', self.registration.scope);

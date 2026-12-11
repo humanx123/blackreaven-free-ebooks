@@ -21,7 +21,7 @@ Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/b
 
 This lite edition has no AI, translation, or cloud library features. Repository availability and rights for individual works depend on the source and your location.
 
-On iPhone, Orbot is a separate VPN app and Blackreaven Web cannot activate it or verify its status. Tor does not bypass Safari CORS; if a source blocks browser requests, search on the source website and import the downloaded file. See Settings in the web app for Orbot and Onion Browser links.
+In the web app, book search uses the browser-accessible Open Library catalog and open Internet Archive copies; LibGen and Z-Library searches remain in Android because their sites block browser requests. Archive downloads open in Safari and can then be imported from Files into the local library. On iPhone, Orbot is a separate VPN app and Blackreaven Web cannot activate it or verify its status. See Settings for Orbot and Onion Browser links.
 
 ## Donations
 

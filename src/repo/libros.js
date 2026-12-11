@@ -85,6 +85,51 @@ export async function buscarLibgen(q, { modo = 'todo', temas = ['libros'], pagin
   return { libros, hayMas: filas.length >= 25, ruta: rutaTexto(r) }
 }
 
+/** Búsqueda web compatible con CORS: Open Library y copias abiertas de Internet Archive. */
+export async function buscarOpenLibrary(q, { modo = 'todo', idioma = '', anio = '', pagina = 1 } = {}) {
+  q = limpio(q)
+  if (q.length < 2) throw new Error('Escribe al menos 2 caracteres.')
+  const params = new URLSearchParams({
+    [modo === 'titulo' ? 'title' : modo === 'autor' ? 'author' : 'q']: q,
+    fields: 'key,title,author_name,first_publish_year,cover_i,ia,availability,language,has_fulltext',
+    limit: '25', page: String(Math.max(1, Math.min(100, pagina))),
+  })
+  const response = await fetch(`https://openlibrary.org/search.json?${params}`, { headers: { Accept: 'application/json' } })
+  if (!response.ok) throw new Error(`Open Library respondió HTTP ${response.status}.`)
+  const data = await response.json()
+  const langMap = { es: 'spa', en: 'eng', pt: 'por', fr: 'fre', de: 'ger', it: 'ita', ru: 'rus', zh: 'chi', ca: 'cat' }
+  const books = (data.docs || []).map((d) => {
+    const ids = Array.isArray(d.ia) ? d.ia : d.ia ? [d.ia] : []
+    const id = String(d.key || '').replace(/^\/works\//, '')
+    return {
+      fuente: 'openlibrary', openlibraryId: id, openlibraryKey: d.key || '', iaIds: ids,
+      openAccess: d.availability?.status === 'open', titulo: limpio(d.title).slice(0, 500),
+      autor: limpio(Array.isArray(d.author_name) ? d.author_name.join('; ') : '' ).slice(0, 400),
+      anio: String(d.first_publish_year || ''), idioma: Array.isArray(d.language) ? d.language[0] || '' : '',
+      extension: 'ebook', portada: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '',
+    }
+  }).filter((b) => b.titulo && b.iaIds.length && b.openAccess)
+  const filtered = books.filter((b) => (!anio || b.anio.includes(anio)) && (!idioma || b.idioma === (langMap[idioma] || idioma)))
+  return { libros: filtered, hayMas: Number(data.num_found || 0) > pagina * 25, ruta: 'Open Library · Internet Archive' }
+}
+
+/** Lista solo archivos de lectura pública; el binario se abre como descarga del navegador y puede importarse después. */
+export async function archivosInternetArchive(identifier) {
+  if (!/^[a-zA-Z0-9._-]{1,200}$/.test(String(identifier || ''))) throw new Error('Identificador de Internet Archive inválido.')
+  const response = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}`, { headers: { Accept: 'application/json' } })
+  if (!response.ok) throw new Error(`Internet Archive respondió HTTP ${response.status}.`)
+  const data = await response.json()
+  const extensions = new Set(['epub', 'pdf', 'mobi', 'azw3', 'djvu', 'fb2', 'txt'])
+  return (data.files || []).filter((f) => {
+    const ext = String(f.name || '').split('.').pop().toLowerCase()
+    return extensions.has(ext) && !f.private && Number(f.size || 0) > 0
+  }).map((f) => {
+    const ext = String(f.name).split('.').pop().toLowerCase()
+    const path = String(f.name).split('/').map(encodeURIComponent).join('/')
+    return { name: f.name, extension: ext, size: Number(f.size || 0), url: `https://archive.org/download/${encodeURIComponent(identifier)}/${path}` }
+  }).sort((a, b) => ['epub', 'pdf', 'mobi', 'azw3', 'fb2', 'djvu', 'txt'].indexOf(a.extension) - ['epub', 'pdf', 'mobi', 'azw3', 'fb2', 'djvu', 'txt'].indexOf(b.extension))
+}
+
 /** Enlace directo de LibGen por md5: ads.php → get.php?md5=…&key=… */
 export async function enlaceLibgen(md5) {
   if (!/^[0-9a-f]{32}$/i.test(md5 || '')) throw new Error('El resultado no tiene un md5 válido.')
