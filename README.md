@@ -4,7 +4,7 @@ A small Android app for searching free ebook repositories, downloading supported
 
 ## Download
 
-Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/blackreaven-free-ebooks/releases/latest).
+Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/blackreaven-free-ebooks/releases/download/v1.0.0/Blackreaven-for-free-eBooks-1.0.0.apk).
 
 ## Features
 
@@ -30,3 +30,4 @@ cd android
 ```
 
 Release signing properties are read from `PC_KEYSTORE_PROPS` or `~/keys/puente-movil/keystore.properties`. Do not commit signing keys or passwords.
+
