@@ -2,7 +2,7 @@
 // Mismo comportamiento que la app de escritorio (backend/puente/libgen.py y zlib.py).
 // La contraseña de Z-Library nunca se guarda: solo el id de usuario y la clave de sesión que devuelve el inicio de sesión.
 import { leerPref, guardarPref } from './datos.js'
-import { ErrorRed, describir, json, pedir, torPedido } from './red.js'
+import { ErrorRed, describir, json, pedir, torPedido, torPara } from './red.js'
 
 /** Web oficial de Z-Library (inicio de sesión y registro). */
 export const ZLIB_OFICIAL = 'https://z-library.sk'
@@ -45,7 +45,7 @@ export async function buscarLibgen(q, { modo = 'todo', temas = ['libros'], pagin
   const codigos = TEMAS_LIBGEN.filter(([id]) => temas.includes(id)).map(([, c]) => c)
   for (const t of codigos.length ? codigos : ['l']) p.append('topics[]', t)
   p.set('filesuns', 'all'); p.set('res', '50'); p.set('page', String(Math.max(1, Math.min(50, pagina))))
-  const r = await pedir(`${base}/index.php?${p}`, { cabeceras: { Cookie: 'covers=on' }, tiempo: 40000 })
+  const r = await pedir(`${base}/index.php?${p}`, { cabeceras: { Cookie: 'covers=on' }, tiempo: 40000, tor: torPara('libgen') })
   if (r.status >= 400 || !r.texto.includes('tablelibgen')) {
     if (r.status < 400 && /no files were found|nothing found|0 files/i.test(r.texto)) return { libros: [], hayMas: false, ruta: rutaTexto(r) }
     throw new Error(`LibGen (${new URL(base).hostname}) no devolvió resultados: ${describir(r)}. Prueba otro espejo en Ajustes${torPedido() ? '' : ' o activa Tor'}.`)
@@ -89,7 +89,7 @@ export async function buscarLibgen(q, { modo = 'todo', temas = ['libros'], pagin
 export async function enlaceLibgen(md5) {
   if (!/^[0-9a-f]{32}$/i.test(md5 || '')) throw new Error('El resultado no tiene un md5 válido.')
   const base = baseLibgen()
-  const r = await pedir(`${base}/ads.php?md5=${md5}`, { tiempo: 40000 })
+  const r = await pedir(`${base}/ads.php?md5=${md5}`, { tiempo: 40000, tor: torPara('libgen') })
   if (r.status >= 400) throw new Error(`LibGen respondió ${describir(r)}.`)
   const m = r.texto.match(/href=["']([^"']*get\.php\?md5=[0-9a-f]{32}[^"']*key=[^"'&]+[^"']*)["']/i)
   if (!m) throw new Error('LibGen no dio el enlace de descarga (puede estar en mantenimiento; prueba otro espejo).')
@@ -122,7 +122,7 @@ async function peticionZ(metodo, ruta, datos, conSesion = true) {
     const host = new URL(base).hostname
     let r
     try {
-      r = await pedir(base + ruta + (metodo === 'GET' && datos ? `?${new URLSearchParams(datos)}` : ''), { metodo, datos: metodo === 'POST' ? datos : undefined, cabeceras: cabecerasZ(conSesion), tiempo: 40000 })
+      r = await pedir(base + ruta + (metodo === 'GET' && datos ? `?${new URLSearchParams(datos)}` : ''), { metodo, datos: metodo === 'POST' ? datos : undefined, cabeceras: cabecerasZ(conSesion), tiempo: 40000, tor: torPara('zlib') })
     } catch (e) {
       if (e instanceof ErrorRed && /navegador/.test(e.message)) throw new Error('Z-Library solo funciona en la app Android (no permite consultas desde el navegador).')
       errores.push(`${host}: ${e.message}`); continue
@@ -207,9 +207,9 @@ export async function enlaceLibro(libro) {
   throw new Error((error || 'Sin enlace de descarga.') + (conectadoZ() ? '' : ' Inicia sesión en Z-Library (Ajustes → Literatura) para descargar directamente.'))
 }
 
-/** Descarga el archivo del libro (bytes) por la ruta activa (Tor o directa). */
-export async function bajarLibro(url) {
-  const r = await pedir(url, { binario: true, tiempo: 90000, cabeceras: { Accept: '*/*' } })
+/** Descarga el archivo del libro (bytes) con la preferencia Tor del repositorio seleccionado. */
+export async function bajarLibro(url, { tor = torPedido() } = {}) {
+  const r = await pedir(url, { binario: true, tiempo: 90000, cabeceras: { Accept: '*/*' }, tor })
   if (r.status >= 400) throw new Error(`La descarga respondió ${r.status}.`)
   if (!r.bytes || r.bytes.byteLength < 1000) throw new Error('La descarga no devolvió un archivo.')
   return r.bytes

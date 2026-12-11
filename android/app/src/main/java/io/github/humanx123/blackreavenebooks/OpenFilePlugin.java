@@ -15,6 +15,26 @@ import android.util.Base64;
 /** Writes a private temporary copy and opens Android's native app chooser for the selected ebook. */
 @CapacitorPlugin(name = "OpenFile")
 public class OpenFilePlugin extends Plugin {
+    /** Opens a standard wallet payment URI through Android's app chooser. */
+    @PluginMethod
+    public void abrirBilletera(PluginCall call) {
+        String raw = call.getString("uri", "");
+        Uri uri = Uri.parse(raw);
+        String scheme = uri.getScheme();
+        if (raw.isEmpty() || !("bitcoin".equals(scheme) || "monero".equals(scheme) || "ethereum".equals(scheme))) {
+            call.reject("El enlace de billetera no es válido.");
+            return;
+        }
+        try {
+            Intent view = new Intent(Intent.ACTION_VIEW, uri);
+            view.addCategory(Intent.CATEGORY_BROWSABLE);
+            getActivity().startActivity(Intent.createChooser(view, "Elegir billetera"));
+            JSObject result = new JSObject(); result.put("opened", true); call.resolve(result);
+        } catch (Exception e) {
+            call.reject("No se encontró una billetera compatible.", e);
+        }
+    }
+
     @PluginMethod
     public void abrir(PluginCall call) {
         String name = call.getString("name", "ebook.bin");

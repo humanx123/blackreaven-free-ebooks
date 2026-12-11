@@ -9,8 +9,25 @@ export const TorHttp = registerPlugin('TorHttp')
 export const nativo = () => Capacitor.isNativePlatform()
 export const UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
 
-export const torPedido = () => nativo() && !!leerPref('lit.tor', false)
-export const fijarTor = (v) => guardarPref('lit.tor', !!v)
+export const preferenciasTor = () => {
+  const p = leerPref('lit.tor.porFuente', null)
+  if (p && typeof p === 'object') return { libgen: !!p.libgen, zlib: !!p.zlib }
+  const legacy = !!leerPref('lit.tor', false)
+  return { libgen: legacy, zlib: legacy }
+}
+export const torPara = (fuente) => nativo() && !!preferenciasTor()[fuente]
+export const torPedido = () => nativo() && Object.values(preferenciasTor()).some(Boolean)
+export const fijarTorFuente = (fuente, valor) => {
+  if (!['libgen', 'zlib'].includes(fuente)) return
+  const p = { ...preferenciasTor(), [fuente]: !!valor }
+  guardarPref('lit.tor.porFuente', p)
+  guardarPref('lit.tor', p.libgen || p.zlib)
+}
+export const fijarTor = (v) => {
+  const p = { libgen: !!v, zlib: !!v }
+  guardarPref('lit.tor.porFuente', p)
+  guardarPref('lit.tor', !!v)
+}
 
 export async function estadoTor() {
   if (!nativo()) return { disponible: false, instalado: false, listo: false }
