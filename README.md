@@ -1,0 +1,32 @@
+﻿# Blackreaven for free e-Books
+
+A small Android app for searching free ebook repositories, downloading supported ebook formats, and keeping files in the app's private on-device library. Optional Tor routing works through Orbot.
+
+## Download
+
+Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/blackreaven-free-ebooks/releases/latest).
+
+## Features
+
+- Search Library Genesis and Z-Library.
+- Filter by title, author, format, language, and year.
+- Optional Tor routing through Orbot.
+- Save downloaded EPUB, PDF, MOBI, FB2, DJVU, AZW3, and other offered formats in private app storage.
+- Export a file only when you choose to share/save it elsewhere.
+
+This lite edition has no AI, translation, or cloud library features. Repository availability and rights for individual works depend on the source and your location.
+
+## BTC donations
+
+Bitcoin address: **pending the maintainer's public BTC address**. Do not send funds until an address is published here.
+
+## Build from source
+
+```sh
+npm ci
+npm run android
+cd android
+./gradlew assembleRelease
+```
+
+Release signing properties are read from `PC_KEYSTORE_PROPS` or `~/keys/puente-movil/keystore.properties`. Do not commit signing keys or passwords.
