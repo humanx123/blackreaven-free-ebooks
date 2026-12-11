@@ -15,6 +15,24 @@ import android.util.Base64;
 /** Writes a private temporary copy and opens Android's native app chooser for the selected ebook. */
 @CapacitorPlugin(name = "OpenFile")
 public class OpenFilePlugin extends Plugin {
+    /** Opens a vetted HTTPS link in Android's browser or the matching native app. */
+    @PluginMethod
+    public void abrirEnlace(PluginCall call) {
+        String raw = call.getString("url", "");
+        Uri uri = Uri.parse(raw);
+        if (!"https".equals(uri.getScheme()) || uri.getHost() == null) {
+            call.reject("El enlace debe usar HTTPS.");
+            return;
+        }
+        try {
+            Intent view = new Intent(Intent.ACTION_VIEW, uri);
+            getActivity().startActivity(view);
+            JSObject result = new JSObject(); result.put("opened", true); call.resolve(result);
+        } catch (Exception e) {
+            call.reject("No se pudo abrir el enlace.", e);
+        }
+    }
+
     /** Opens a standard wallet payment URI through Android's app chooser. */
     @PluginMethod
     public void abrirBilletera(PluginCall call) {
@@ -55,6 +73,10 @@ public class OpenFilePlugin extends Plugin {
                         Intent view = new Intent(Intent.ACTION_VIEW);
                         view.setDataAndType(uri, mime);
                         view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        if (getContext().getPackageManager().queryIntentActivities(view, 0).isEmpty()) {
+                            call.reject("NO_COMPATIBLE_READER");
+                            return;
+                        }
                         Intent chooser = Intent.createChooser(view, "Abrir con");
                         chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         getActivity().startActivity(chooser);

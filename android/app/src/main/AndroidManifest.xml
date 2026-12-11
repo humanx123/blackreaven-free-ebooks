@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <queries><package android:name="org.torproject.android" /></queries>
+    <queries>
+        <package android:name="org.torproject.android" />
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/pdf" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/epub+zip" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/x-mobipocket-ebook" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/vnd.amazon.ebook" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="text/plain" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="text/html" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/octet-stream" /></intent>
+    </queries>
 
     <application
         android:allowBackup="true"
