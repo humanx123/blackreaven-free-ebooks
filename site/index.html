@@ -1,5 +1,5 @@
 ﻿<!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,7 +17,7 @@
       <a href="#screens" data-es="La app" data-en="The app">La app</a>
       <a href="#support" data-es="Apoyar" data-en="Support">Apoyar</a>
     </nav>
-    <div class="top-actions"><button class="language" id="language" aria-label="Switch language">EN</button><a class="small-download" href="https://github.com/humanx123/blackreaven-free-ebooks/releases/latest" data-es="Descargar APK" data-en="Get the APK">Descargar APK</a></div>
+    <div class="top-actions"><button class="language" id="language" aria-label="Cambiar a español">ES</button><a class="small-download" href="https://github.com/humanx123/blackreaven-free-ebooks/releases/latest" data-es="Descargar APK" data-en="Get the APK">Descargar APK</a></div>
   </header>
 
   <main id="top">
@@ -85,7 +85,7 @@
   </main>
   <footer class="site-footer"><a class="brand" href="#top"><img src="assets/blackreaven-raven-logo.png" alt=""/><span><b>Blackreaven</b><small>for free e-Books</small></span></a><span data-es="Proyecto independiente de c&oacute;digo abierto." data-en="Independent open-source project.">Proyecto independiente de c&oacute;digo abierto.</span><a href="https://github.com/humanx123/blackreaven-free-ebooks"><span data-es="C&oacute;digo en GitHub" data-en="Source on GitHub">C&oacute;digo en GitHub</span> ↗</a></footer>
   <script>
-    const toggle=document.getElementById('language');let lang=localStorage.getItem('blackreaven-site-language')||'es';
+    const toggle=document.getElementById('language');let lang=localStorage.getItem('blackreaven-site-language')||'en';
     function applyLanguage(){document.documentElement.lang=lang;document.querySelectorAll('[data-es][data-en]').forEach(el=>{el.textContent=el.dataset[lang]});document.querySelectorAll('[data-es-alt][data-en-alt]').forEach(el=>{el.alt=el.getAttribute(`data-${lang}-alt`)});toggle.textContent=lang==='es'?'EN':'ES';toggle.setAttribute('aria-label',lang==='es'?'Switch to English':'Cambiar a español')}
     toggle.addEventListener('click',()=>{lang=lang==='es'?'en':'es';localStorage.setItem('blackreaven-site-language',lang);applyLanguage()});
     document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{const original=button.dataset[lang];try{await navigator.clipboard.writeText(button.dataset.copy)}catch{const field=document.createElement('textarea');field.value=button.dataset.copy;document.body.append(field);field.select();document.execCommand('copy');field.remove()}button.textContent=lang==='es'?'Copiada':'Copied';setTimeout(()=>button.textContent=original,1600)}));applyLanguage();
