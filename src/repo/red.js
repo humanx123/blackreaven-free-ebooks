@@ -1,7 +1,7 @@
-﻿// Peticiones del trÃ¡fico de literatura (LibGen, Z-Library, Sci-Hub, descarga directa).
+// Peticiones del tráfico de literatura (LibGen, Z-Library, Sci-Hub, descarga directa).
 // - Con Tor activado (solo en la app Android): pasan por Orbot (SOCKS5 127.0.0.1:9050) con el plugin nativo TorHttp.
 // - Sin Tor, en la app: HTTP nativo de Capacitor (sin CORS).
-// - En la web: fetch normal; los sitios sin CORS fallan y se avisa de que es Â«solo en la app AndroidÂ».
+// - En la web: fetch normal; los sitios sin CORS fallan y se avisa de que es «solo en la app Android».
 import { Capacitor, CapacitorHttp, registerPlugin } from '@capacitor/core'
 import { guardarPref, leerPref } from './datos.js'
 
@@ -34,8 +34,8 @@ const formulario = (datos) => {
 }
 
 /**
- * pedir(url, { metodo, cabeceras, datos (objeto o pares â†’ formulario), binario, tiempo, tor })
- * â†’ { status, url, tipo, texto | bytes, porTor }
+ * pedir(url, { metodo, cabeceras, datos (objeto o pares → formulario), binario, tiempo, tor })
+ * → { status, url, tipo, texto | bytes, porTor }
  */
 export async function pedir(url, { metodo = 'GET', cabeceras = {}, datos, binario = false, tiempo = 45000, tor = torPedido() } = {}) {
   const cuerpo = formulario(datos)
@@ -57,7 +57,7 @@ export async function pedir(url, { metodo = 'GET', cabeceras = {}, datos, binari
       if (binario) return { status: r.status, url: r.url || url, tipo, bytes: typeof r.data === 'string' ? base64ABytes(r.data) : r.data }
       return { status: r.status, url: r.url || url, tipo, texto: typeof r.data === 'string' ? r.data : JSON.stringify(r.data) }
     } catch (e) {
-      throw new ErrorRed(`sin conexiÃ³n con ${new URL(url).hostname}`)
+      throw new ErrorRed(`sin conexión con ${new URL(url).hostname}`)
     }
   }
   let r
@@ -76,10 +76,10 @@ export function json(r) {
   try { return JSON.parse(r.texto) } catch { return null }
 }
 
-/** Describe una respuesta que no es lo esperado (bloqueos anti-robots, dominios aparcadosâ€¦). */
+/** Describe una respuesta que no es lo esperado (bloqueos anti-robots, dominios aparcados…). */
 export function describir(r) {
   const t = (r.texto || '').slice(0, 4000).toLowerCase()
-  if (t.includes('c_token=') || t.includes('diamwall') || [513, 517].includes(r.status)) return 'protecciÃ³n anti-robots (DiamWall)'
+  if (t.includes('c_token=') || t.includes('diamwall') || [513, 517].includes(r.status)) return 'protección anti-robots (DiamWall)'
   if (t.includes('just a moment') || t.includes('cf-chl')) return 'reto anti-robots de Cloudflare'
   if (t.includes('domain is for sale') || t.includes('forsale')) return 'dominio aparcado'
   return `HTTP ${r.status}`

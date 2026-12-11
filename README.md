@@ -2,9 +2,13 @@
 
 A small Android app for searching free ebook repositories, downloading supported ebook formats, and keeping files in the app's private on-device library. Optional Tor routing works through Orbot.
 
+## Project website
+
+[Blackreaven for free e-Books](https://humanx123.github.io/blackreaven-free-ebooks/) · setup guide, real screenshots, and language switch.
+
 ## Download
 
-Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/blackreaven-free-ebooks/releases/download/v1.0.0/Blackreaven-for-free-eBooks-1.0.0.apk).
+Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/blackreaven-free-ebooks/releases/latest/download/Blackreaven-for-free-eBooks-1.1.0.apk).
 
 ## Features
 

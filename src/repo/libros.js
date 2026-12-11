@@ -1,10 +1,10 @@
-﻿// Libros: Library Genesis (pÃ¡ginas de libgen.li) y Z-Library (su API para mÃ³viles, Â«EAPIÂ»).
+// Libros: Library Genesis (páginas de libgen.li) y Z-Library (su API para móviles, «EAPI»).
 // Mismo comportamiento que la app de escritorio (backend/puente/libgen.py y zlib.py).
-// La contraseÃ±a de Z-Library nunca se guarda: solo el id de usuario y la clave de sesiÃ³n que devuelve el inicio de sesiÃ³n.
+// La contraseña de Z-Library nunca se guarda: solo el id de usuario y la clave de sesión que devuelve el inicio de sesión.
 import { leerPref, guardarPref } from './datos.js'
 import { ErrorRed, describir, json, pedir, torPedido } from './red.js'
 
-/** Web oficial de Z-Library (inicio de sesiÃ³n y registro). */
+/** Web oficial de Z-Library (inicio de sesión y registro). */
 export const ZLIB_OFICIAL = 'https://z-library.sk'
 
 export const AJUSTES_LIBROS = {
@@ -15,18 +15,18 @@ export const AJUSTES_LIBROS = {
 export const ajustesLibros = () => ({ ...AJUSTES_LIBROS, ...leerPref('lit.libros', {}) })
 export const guardarAjustesLibros = (cambios) => guardarPref('lit.libros', { ...leerPref('lit.libros', {}), ...cambios })
 
-export const TEMAS_LIBGEN = [['libros', 'l', 'Libros'], ['ficcion', 'f', 'FicciÃ³n'], ['articulos', 'a', 'ArtÃ­culos'], ['revistas', 'm', 'Revistas'], ['comics', 'c', 'CÃ³mics'], ['normas', 's', 'Normas']]
+export const TEMAS_LIBGEN = [['libros', 'l', 'Libros'], ['ficcion', 'f', 'Ficción'], ['articulos', 'a', 'Artículos'], ['revistas', 'm', 'Revistas'], ['comics', 'c', 'Cómics'], ['normas', 's', 'Normas']]
 export const EXTENSIONES = ['', 'pdf', 'epub', 'djvu', 'mobi', 'azw3', 'fb2']
-export const IDIOMAS_LIBROS = [['', 'Cualquiera'], ['es', 'EspaÃ±ol'], ['en', 'InglÃ©s'], ['pt', 'PortuguÃ©s'], ['fr', 'FrancÃ©s'], ['de', 'AlemÃ¡n'], ['it', 'Italiano'], ['ru', 'Ruso'], ['zh', 'Chino'], ['ca', 'CatalÃ¡n']]
+export const IDIOMAS_LIBROS = [['', 'Cualquiera'], ['es', 'Español'], ['en', 'Inglés'], ['pt', 'Portugués'], ['fr', 'Francés'], ['de', 'Alemán'], ['it', 'Italiano'], ['ru', 'Ruso'], ['zh', 'Chino'], ['ca', 'Catalán']]
 const IDIOMA_EN = { es: 'spanish', en: 'english', pt: 'portuguese', fr: 'french', de: 'german', it: 'italian', ru: 'russian', zh: 'chinese', ca: 'catalan' }
 const VARIANTES = {
-  es: ['spanish', 'espaÃ±ol', 'espanol', 'castellano'], en: ['english'], pt: ['portuguese', 'portuguÃªs', 'portugues'],
-  fr: ['french', 'franÃ§ais', 'francais'], de: ['german', 'deutsch'], it: ['italian', 'italiano'], ru: ['russian', 'Ñ€ÑƒÑÑÐºÐ¸Ð¹'],
-  zh: ['chinese', 'ä¸­æ–‡'], ca: ['catalan', 'catalÃ '],
+  es: ['spanish', 'español', 'espanol', 'castellano'], en: ['english'], pt: ['portuguese', 'português', 'portugues'],
+  fr: ['french', 'français', 'francais'], de: ['german', 'deutsch'], it: ['italian', 'italiano'], ru: ['russian', 'русский'],
+  zh: ['chinese', '中文'], ca: ['catalan', 'català'],
 }
 
 const limpio = (t) => String(t || '').replace(/\s+/g, ' ').trim()
-const partirAutores = (a) => limpio(a).split(/;|,(?=\s*[A-ZÃÃ‰ÃÃ“ÃšÃ‘][a-zÃ¡Ã©Ã­Ã³ÃºÃ±]+\s)/).map((x) => x.replace(/\((author|editor|ed\.)\)/gi, '').trim()).filter(Boolean).slice(0, 8)
+const partirAutores = (a) => limpio(a).split(/;|,(?=\s*[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s)/).map((x) => x.replace(/\((author|editor|ed\.)\)/gi, '').trim()).filter(Boolean).slice(0, 8)
 const rutaTexto = (r) => (r.porTor ? ' (por Tor)' : '')
 
 // ---------------------------------------------------------------------------
@@ -48,7 +48,7 @@ export async function buscarLibgen(q, { modo = 'todo', temas = ['libros'], pagin
   const r = await pedir(`${base}/index.php?${p}`, { cabeceras: { Cookie: 'covers=on' }, tiempo: 40000 })
   if (r.status >= 400 || !r.texto.includes('tablelibgen')) {
     if (r.status < 400 && /no files were found|nothing found|0 files/i.test(r.texto)) return { libros: [], hayMas: false, ruta: rutaTexto(r) }
-    throw new Error(`LibGen (${new URL(base).hostname}) no devolviÃ³ resultados: ${describir(r)}. Prueba otro espejo en Ajustes${torPedido() ? '' : ' o activa Tor'}.`)
+    throw new Error(`LibGen (${new URL(base).hostname}) no devolvió resultados: ${describir(r)}. Prueba otro espejo en Ajustes${torPedido() ? '' : ' o activa Tor'}.`)
   }
   const doc = new DOMParser().parseFromString(r.texto, 'text/html')
   const tabla = doc.getElementById('tablelibgen')
@@ -85,12 +85,12 @@ export async function buscarLibgen(q, { modo = 'todo', temas = ['libros'], pagin
   return { libros, hayMas: filas.length >= 25, ruta: rutaTexto(r) }
 }
 
-/** Enlace directo de LibGen por md5: ads.php â†’ get.php?md5=â€¦&key=â€¦ */
+/** Enlace directo de LibGen por md5: ads.php → get.php?md5=…&key=… */
 export async function enlaceLibgen(md5) {
-  if (!/^[0-9a-f]{32}$/i.test(md5 || '')) throw new Error('El resultado no tiene un md5 vÃ¡lido.')
+  if (!/^[0-9a-f]{32}$/i.test(md5 || '')) throw new Error('El resultado no tiene un md5 válido.')
   const base = baseLibgen()
   const r = await pedir(`${base}/ads.php?md5=${md5}`, { tiempo: 40000 })
-  if (r.status >= 400) throw new Error(`LibGen respondiÃ³ ${describir(r)}.`)
+  if (r.status >= 400) throw new Error(`LibGen respondió ${describir(r)}.`)
   const m = r.texto.match(/href=["']([^"']*get\.php\?md5=[0-9a-f]{32}[^"']*key=[^"'&]+[^"']*)["']/i)
   if (!m) throw new Error('LibGen no dio el enlace de descarga (puede estar en mantenimiento; prueba otro espejo).')
   return new URL(m[1].replace(/&amp;/g, '&'), base).href
@@ -131,19 +131,19 @@ async function peticionZ(metodo, ruta, datos, conSesion = true) {
     if (!j) { errores.push(`${host}: ${describir(r)}`); continue }
     if ([1, true, '1'].includes(j.success)) return { j, base, r }
     const msg = String(j.error || describir(r))
-    if (/invalid credentials|please login|not logged/i.test(msg)) throw new Error(conSesion ? 'La sesiÃ³n de Z-Library caducÃ³. Vuelve a iniciar sesiÃ³n en Ajustes â†’ Literatura.' : 'Correo o contraseÃ±a incorrectos.')
+    if (/invalid credentials|please login|not logged/i.test(msg)) throw new Error(conSesion ? 'La sesión de Z-Library caducó. Vuelve a iniciar sesión en Ajustes → Literatura.' : 'Correo o contraseña incorrectos.')
     if (r.status < 500 && !/access denied/i.test(msg)) throw new Error(`Z-Library (${host}): ${msg}`)
     errores.push(`${host}: ${msg}`)
   }
-  throw new Error(`NingÃºn dominio de Z-Library respondiÃ³ (${errores.slice(0, 4).join('; ')}). Revisa los dominios en Ajustes${torPedido() ? '' : ' o activa Tor'}.`)
+  throw new Error(`Ningún dominio de Z-Library respondió (${errores.slice(0, 4).join('; ')}). Revisa los dominios en Ajustes${torPedido() ? '' : ' o activa Tor'}.`)
 }
 
 export async function entrarZ(correo, contrasena) {
-  if (!correo || !contrasena) throw new Error('Escribe el correo y la contraseÃ±a de Z-Library.')
+  if (!correo || !contrasena) throw new Error('Escribe el correo y la contraseña de Z-Library.')
   const { j, base } = await peticionZ('POST', '/eapi/user/login', { email: correo.trim(), password: contrasena }, false)
   const u = j.user || {}
   const userkey = u.remix_userkey || u.remix_user_key
-  if (!u.id || !userkey) throw new Error('Z-Library no devolviÃ³ una sesiÃ³n vÃ¡lida.')
+  if (!u.id || !userkey) throw new Error('Z-Library no devolvió una sesión válida.')
   guardarPref('lit.zlib', { userid: String(u.id), userkey: String(userkey), nombre: u.name || '' })
   return { dominio: base, ...(await cuotaZ().catch(() => ({}))) }
 }
@@ -188,7 +188,7 @@ export async function buscarZlib(q, { modo = 'todo', extension = '', idioma = ''
   return { libros: res, hayMas: total ? pagina < total : res.length >= 50, ruta: rutaTexto(r) }
 }
 
-/** Con sesiÃ³n: enlace de Z-Library (cuenta en su lÃ­mite diario). Sin sesiÃ³n o si falla: LibGen por md5. */
+/** Con sesión: enlace de Z-Library (cuenta en su límite diario). Sin sesión o si falla: LibGen por md5. */
 export async function enlaceLibro(libro) {
   if (libro.fuente === 'libgen') return { url: await enlaceLibgen(libro.md5), via: 'LibGen' }
   let error = ''
@@ -198,20 +198,20 @@ export async function enlaceLibro(libro) {
       const f = j.file || {}
       const url = f.downloadLink || j.downloadLink || j.url
       if (url) return { url: url.startsWith('/') ? base + url : url, via: 'Z-Library' }
-      error = `Z-Library no dio enlace (${f.description || j.error || 'quizÃ¡ agotaste el lÃ­mite diario'}).`
+      error = `Z-Library no dio enlace (${f.description || j.error || 'quizá agotaste el límite diario'}).`
     } catch (e) { error = e.message }
   }
   if (libro.md5) {
-    try { return { url: await enlaceLibgen(libro.md5), via: 'LibGen por md5' } } catch (e) { error = (error ? `${error} Â· ` : '') + `LibGen: ${e.message}` }
+    try { return { url: await enlaceLibgen(libro.md5), via: 'LibGen por md5' } } catch (e) { error = (error ? `${error} · ` : '') + `LibGen: ${e.message}` }
   }
-  throw new Error((error || 'Sin enlace de descarga.') + (conectadoZ() ? '' : ' Inicia sesiÃ³n en Z-Library (Ajustes â†’ Literatura) para descargar directamente.'))
+  throw new Error((error || 'Sin enlace de descarga.') + (conectadoZ() ? '' : ' Inicia sesión en Z-Library (Ajustes → Literatura) para descargar directamente.'))
 }
 
 /** Descarga el archivo del libro (bytes) por la ruta activa (Tor o directa). */
 export async function bajarLibro(url) {
   const r = await pedir(url, { binario: true, tiempo: 90000, cabeceras: { Accept: '*/*' } })
-  if (r.status >= 400) throw new Error(`La descarga respondiÃ³ ${r.status}.`)
-  if (!r.bytes || r.bytes.byteLength < 1000) throw new Error('La descarga no devolviÃ³ un archivo.')
+  if (r.status >= 400) throw new Error(`La descarga respondió ${r.status}.`)
+  if (!r.bytes || r.bytes.byteLength < 1000) throw new Error('La descarga no devolvió un archivo.')
   return r.bytes
 }
 

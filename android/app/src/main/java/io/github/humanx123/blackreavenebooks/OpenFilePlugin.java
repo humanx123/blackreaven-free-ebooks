@@ -1,0 +1,47 @@
+package io.github.humanx123.blackreavenebooks;
+
+import android.content.Intent;
+import android.net.Uri;
+import androidx.core.content.FileProvider;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileOutputStream;
+import android.util.Base64;
+
+/** Writes a private temporary copy and opens Android's native app chooser for the selected ebook. */
+@CapacitorPlugin(name = "OpenFile")
+public class OpenFilePlugin extends Plugin {
+    @PluginMethod
+    public void abrir(PluginCall call) {
+        String name = call.getString("name", "ebook.bin");
+        String mime = call.getString("mime", "application/octet-stream");
+        String encoded = call.getString("base64", "");
+        if (encoded.isEmpty()) { call.reject("El archivo está vacío."); return; }
+        new Thread(() -> {
+            try {
+                String safeName = name.replaceAll("[^A-Za-z0-9._-]", "_");
+                File folder = new File(getContext().getCacheDir(), "blackreaven-open");
+                if (!folder.exists() && !folder.mkdirs()) throw new Exception("No se pudo preparar el archivo.");
+                File file = new File(folder, safeName);
+                byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                try (FileOutputStream out = new FileOutputStream(file)) { out.write(bytes); }
+                Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
+                getActivity().runOnUiThread(() -> {
+                    try {
+                        Intent view = new Intent(Intent.ACTION_VIEW);
+                        view.setDataAndType(uri, mime);
+                        view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        Intent chooser = Intent.createChooser(view, "Abrir con");
+                        chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        getActivity().startActivity(chooser);
+                        JSObject result = new JSObject(); result.put("opened", true); call.resolve(result);
+                    } catch (Exception e) { call.reject("No hay una aplicación disponible para abrir este formato.", e); }
+                });
+            } catch (Exception e) { call.reject("No se pudo preparar el libro para abrirlo.", e); }
+        }).start();
+    }
+}

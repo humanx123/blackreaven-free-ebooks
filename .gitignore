@@ -8,3 +8,10 @@ android/capacitor-cordova-android-plugins/build/
 *.jks
 *.keystore
 keystore.properties
+.capture-profile/
+site/screenshots/*-final.png
+site/screenshots/*-proof.png
+
+.capture-profile/
+site/screenshots/*-final.png
+site/screenshots/*-proof.png
