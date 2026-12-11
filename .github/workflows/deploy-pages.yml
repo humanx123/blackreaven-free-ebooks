@@ -4,6 +4,12 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 permissions:
@@ -22,6 +28,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build iOS-ready web app
+        run: |
+          npm ci
+          npm run build
+          mkdir -p site/app
+          cp -R dist/. site/app/
+        env:
+          BLACKREAVEN_PAGES_APP: '1'
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site

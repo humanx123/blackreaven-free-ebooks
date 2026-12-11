@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Blackreaven for free e-Books",
+  "short_name": "Blackreaven",
+  "description": "Search free ebook repositories and keep your books in local browser storage.",
+  "start_url": "./?source=homescreen",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#101018",
+  "theme_color": "#101018",
+  "icons": [
+    { "src": "./blackreaven-raven-logo.png", "sizes": "any", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
