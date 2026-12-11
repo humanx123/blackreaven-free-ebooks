@@ -20,9 +20,9 @@ Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/b
 
 This lite edition has no AI, translation, or cloud library features. Repository availability and rights for individual works depend on the source and your location.
 
-## BTC donations
+## Donations
 
-Bitcoin address: **pending the maintainer's public BTC address**. Do not send funds until an address is published here.
+Donation addresses and wallet links for Bitcoin, Monero, and USDC on Arbitrum are listed on the [project website](https://humanx123.github.io/blackreaven-free-ebooks/#support). For USDC, use Arbitrum One and native USDC (Circle contract: `0xaf88d065e77c8cC2239327C5EDb3A432268e5831`).
 
 ## Build from source
 
