@@ -17,3 +17,11 @@ body{background:radial-gradient(ellipse at 50% -18%,#302451 0,transparent 46%),#
 @media(max-width:800px){.donation-grid{grid-template-columns:1fr}.donation-card{padding:17px}.wallet-address{min-height:0}.donation-actions{max-width:360px}.support-heading{margin-bottom:23px}}
 
 .ios-web{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:44px;align-items:start}.ios-web-copy>p:not(.kicker){max-width:470px;color:#b0adbd;font-size:14px;line-height:1.8;margin:20px 0 24px}.ios-web-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ios-web-cards article{padding:20px;border:1px solid #ffffff14;border-radius:14px;background:linear-gradient(145deg,#1d1b28,#17161f)}.ios-web-cards h3{font-size:17px;margin:13px 0 8px}.ios-web-cards p{color:#b0adbd;font-size:12px;line-height:1.7;margin:0 0 15px}.ios-web-cards .step-no{letter-spacing:.1em}.site-footer>span:last-child{color:#c7b4ff;white-space:nowrap}@media(max-width:780px){.ios-web{grid-template-columns:1fr;gap:25px}}@media(max-width:600px){.ios-web-cards{grid-template-columns:1fr}.site-footer>span:last-child{white-space:normal}}
+/* Android APK is the primary landing action. */
+.apk-primary{min-height:58px;min-width:255px;justify-content:space-between;gap:24px;padding:8px 17px;background:var(--rust);color:#fff;box-shadow:0 7px 18px #71351f24}
+.apk-primary:hover{background:#7f3d28!important;color:#fff}
+.apk-label{display:grid;gap:3px;text-align:left}
+.apk-label strong{font-size:13px;letter-spacing:.01em}
+.apk-label small{font-size:10px;opacity:.8;font-weight:400}
+.hero-actions .text-link{white-space:nowrap}
+@media(max-width:600px){.hero-actions{align-items:stretch;flex-direction:column;gap:14px}.apk-primary{width:100%;max-width:390px}.hero-actions .text-link{align-self:flex-start}}
