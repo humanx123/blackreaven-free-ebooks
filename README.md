@@ -8,7 +8,7 @@ A small Android app for searching free ebook repositories, downloading supported
 
 ## Download
 
-Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/blackreaven-free-ebooks/releases/latest/download/Blackreaven-for-free-eBooks-1.3.0.apk).
+Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/blackreaven-free-ebooks/releases/latest/download/Blackreaven-for-free-eBooks-1.0.0.apk).
 
 ## Features
 

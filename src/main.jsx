@@ -15,7 +15,7 @@ const USDC_CONTRACT = '0xaf88d065e77c8cC2239327C5EDb3A432268e5831'
 const READIFY_URL = 'https://app.readifyai.com/invite/READ-QEVBI?lang=es'
 const READIFY_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.readin.app'
 const READIFY_CODE = 'READ-QEVBI'
-const APP_VERSION = '1.3.0'
+const APP_VERSION = '1.0.0'
 const GITHUB_RELEASES_API = 'https://api.github.com/repos/humanx123/blackreaven-free-ebooks/releases/latest'
 const STR = {
   es: {
