@@ -70,6 +70,11 @@
       <p class="wallet-hint" data-es="El enlace intenta abrir una billetera compatible. Si no se abre, copia la dirección y elige manualmente la misma red antes de enviar." data-en="The link attempts to open a compatible wallet. If it doesn't, copy the address and select the same network manually before sending.">El enlace intenta abrir una billetera compatible. Si no se abre, copia la dirección y elige manualmente la misma red antes de enviar.</p>
     </section>
 
+    <section class="repo-support section" aria-labelledby="repo-support-title">
+      <div><p class="kicker"><span class="rule"></span><span data-es="AYUDA A QUE NOS ENCUENTREN" data-en="HELP MORE READERS FIND US">AYUDA A QUE NOS ENCUENTREN</span></p><h2 id="repo-support-title" data-es="Una estrella o un enlace hacen la diferencia." data-en="A star or a share goes a long way.">Una estrella o un enlace hacen la diferencia.</h2><p data-es="Si Blackreaven te resulta útil, deja una estrella en GitHub o comp&aacute;rtelo con alguien que disfrute leer." data-en="If Blackreaven is useful to you, star the GitHub repository or share it with someone who loves to read.">Si Blackreaven te resulta útil, deja una estrella en GitHub o comp&aacute;rtelo con alguien que disfrute leer.</p></div>
+      <div class="repo-actions"><a class="repo-star" href="https://github.com/humanx123/blackreaven-free-ebooks" target="_blank" rel="noreferrer"><span aria-hidden="true">★</span> <span data-es="Dar estrella en GitHub" data-en="Star on GitHub">Dar estrella en GitHub</span> ↗</a><button class="repo-share" id="repo-share"><span aria-hidden="true">↗</span> <span data-es="Compartir repositorio" data-en="Share repository">Compartir repositorio</span></button><small id="repo-share-status" aria-live="polite"></small></div>
+    </section>
+
     <section class="last-call"><div><p class="kicker"><span class="rule"></span><span data-es="BLACKREAVEN · WEB Y ANDROID" data-en="BLACKREAVEN · WEB AND ANDROID">BLACKREAVEN · WEB Y ANDROID</span></p><h2 data-es="Tu siguiente libro est&aacute; por ah&iacute;. Ve a buscarlo." data-en="Your next book is out there. Go find it.">Tu siguiente libro est&aacute; por ah&iacute;. Ve a buscarlo.</h2></div><a class="button paper" href="https://humanx123.github.io/blackreaven-free-ebooks/app/"><span data-es="Abrir versión web" data-en="Open web app">Abrir versión web</span><span>↗</span></a></section>
   </main>
   <footer class="site-footer"><a class="brand" href="#top"><span><b>Blackreaven</b><small>for free e-Books</small></span></a><span data-es="Proyecto independiente de c&oacute;digo abierto." data-en="Independent open-source project.">Proyecto independiente de c&oacute;digo abierto.</span><a href="https://github.com/humanx123/blackreaven-free-ebooks"><span data-es="C&oacute;digo en GitHub" data-en="Source on GitHub">C&oacute;digo en GitHub</span> ↗</a><span>Made by xHumanx &amp; AI · Hecho xHumanx &amp; IA</span></footer>
@@ -102,6 +107,7 @@
       'ARBITRUM ONE':'Arbitrum One','USDC on Arbitrum · ERC-20':'Arbitrum 上的 USDC · ERC-20','Official USDC contract':'USDC 官方合约',
       "The link attempts to open a compatible wallet. If it doesn't, copy the address and select the same network manually before sending.":'此链接会尝试打开兼容的钱包。如果无法打开，请复制地址并在转账前手动选择相同网络。',
       'BLACKREAVEN · WEB AND ANDROID':'BLACKREAVEN · 网页与 Android','Your next book is out there. Go find it.':'下一本好书就在前方，去发现吧。',
+      'HELP MORE READERS FIND US':'帮助更多读者发现我们','A star or a share goes a long way.':'点亮星标或分享，都能带来帮助。','If Blackreaven is useful to you, star the GitHub repository or share it with someone who loves to read.':'如果 Blackreaven 对你有帮助，欢迎在 GitHub 上点亮星标，或分享给喜欢阅读的人。','Star on GitHub':'在 GitHub 点亮星标','Share repository':'分享项目',
       'Independent open-source project.':'独立开源项目。','Source on GitHub':'在 GitHub 查看源码'
     };
     function applyLanguage(){
@@ -112,6 +118,7 @@
     }
     selector.addEventListener('change',()=>{lang=selector.value;localStorage.setItem('blackreaven-site-language',lang);applyLanguage()});
     document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{const original=button.dataset[lang==='zh'?'en':lang];try{await navigator.clipboard.writeText(button.dataset.copy)}catch{const field=document.createElement('textarea');field.value=button.dataset.copy;document.body.append(field);field.select();document.execCommand('copy');field.remove()}button.textContent=lang==='es'?'Copiada':lang==='zh'?'???':'Copied';setTimeout(()=>button.textContent=original,1600)}));
+    document.getElementById('repo-share').addEventListener('click',async()=>{const url='https://github.com/humanx123/blackreaven-free-ebooks';const status=document.getElementById('repo-share-status');try{if(navigator.share)await navigator.share({title:'Blackreaven for free e-Books',url});else{await navigator.clipboard.writeText(url);status.textContent=lang==='es'?'Enlace copiado':lang==='zh'?'链接已复制':'Link copied'}}catch(e){if(e.name==='AbortError')return;try{await navigator.clipboard.writeText(url);status.textContent=lang==='es'?'Enlace copiado':lang==='zh'?'链接已复制':'Link copied'}catch{status.textContent=url}}});
     applyLanguage();
   </script>
 </body>
