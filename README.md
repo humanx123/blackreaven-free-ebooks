@@ -6,6 +6,21 @@ A lightweight Android app and iPhone-friendly web app for searching free ebook r
 
 [Blackreaven for free e-Books](https://humanx123.github.io/blackreaven-free-ebooks/) · setup guide, real screenshots, and language switch.
 
+## Brand assets / Recursos gráficos
+
+Download the original PNGs from the repository or open an image to save/share it. / Descarga los PNG originales del repositorio o abre una imagen para guardarla y compartirla.
+
+<table>
+  <tr>
+    <td align="center"><a href="site/assets/blackreaven-raven-logo-hq.png"><img src="site/assets/blackreaven-raven-logo-hq.png" width="190" alt="Blackreaven raven, key and books logo"></a><br><a href="site/assets/blackreaven-raven-logo-hq.png">Logo PNG · 1254 × 1254</a></td>
+    <td align="center"><a href="site/screenshots/01-search-es.png"><img src="site/screenshots/01-search-es.png" width="150" alt="Blackreaven search screenshot"></a><br><a href="site/screenshots/01-search-es.png">Search · ES</a></td>
+    <td align="center"><a href="site/screenshots/02-settings-es.png"><img src="site/screenshots/02-settings-es.png" width="150" alt="Blackreaven settings screenshot"></a><br><a href="site/screenshots/02-settings-es.png">Settings · ES</a></td>
+    <td align="center"><a href="site/screenshots/03-library-en.png"><img src="site/screenshots/03-library-en.png" width="150" alt="Blackreaven library screenshot"></a><br><a href="site/screenshots/03-library-en.png">Library · EN</a></td>
+  </tr>
+</table>
+
+The landing page has a download and share gallery for the logo and all original screenshots: [open the media section](https://humanx123.github.io/blackreaven-free-ebooks/#media). / La landing incluye una galería para descargar y compartir el logo y todas las capturas originales: [abrir la sección de imágenes](https://humanx123.github.io/blackreaven-free-ebooks/#media).
+
 ## Download
 
 Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/blackreaven-free-ebooks/releases/latest/download/Blackreaven-for-free-eBooks-1.0.0.apk).
