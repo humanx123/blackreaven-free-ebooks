@@ -4,7 +4,7 @@ A lightweight Android app and iPhone-friendly web app for searching free ebook r
 
 ## Project website
 
-[Blackreaven for free e-Books](https://humanx123.github.io/blackreaven-free-ebooks/) · setup guide and language switch (English, Spanish, Chinese).
+[Blackreaven for free e-Books](https://humanx123.github.io/blackreaven-free-ebooks/) · setup guide, app screenshots, and English (default), Spanish, and Chinese language options.
 
 ## Brand assets / Recursos gráficos
 
@@ -19,7 +19,7 @@ Download the original PNGs from the repository or open an image to save/share it
   </tr>
 </table>
 
-The logo and original screenshots remain available in this repository for viewing, downloading, and sharing; they are not displayed on the landing page.
+The original logo and all screenshots remain available in this repository. Selected app screenshots also appear on the landing page, with captions identifying their interface language.
 
 ## Download
 

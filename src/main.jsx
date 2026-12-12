@@ -60,7 +60,138 @@ const STR = {
     btcTitle:'Bitcoin', btcNetwork:'Bitcoin network', xmrTitle:'Monero', xmrNetwork:'Monero network', usdcTitle:'USDC', usdcNetwork:'Arbitrum One · native USDC (ERC-20)', usdcContract:'Official USDC contract',
     btcLabel:'Bitcoin address', xmrLabel:'Monero address', usdcLabel:'USDC address', openWallet:'Open wallet', walletError:'No compatible wallet was found. Copy the address and open your wallet app.', copy:'Copy', copied:'Address copied.',
     readifyTitle:'Readify AI · invitation', readifyIntro:'For AI-voiced reading, try Readify AI with this invite link and code.', inviteCode:'Invite code', rewardTitle:'Rewards stated in the invitation', reward1:'Complete sign-up: HD audio for 7 days.', reward2:'Your friend listens for 10 minutes: 1 voice-cloning credit.', readifyLink:'Open Readify AI', openError:'Could not open this file in another app.',
-  }
+  },
+  zh: {
+  "search": "搜索",
+  "settings": "设置",
+  "open": "打开",
+  "donate": "捐赠",
+  "library": "我的图书馆",
+  "tor": "启用 Tor",
+  "headline": "寻找你的下一本书。",
+  "eyebrow": "开放阅读·本地下载",
+  "sourceLibgen": "Library Genesis",
+  "intro": "搜索免费电子书库，并将文件保存在设备中。无需 Blackreaven 账号。",
+  "sourceZlib": "Z-Library",
+  "torWait": "Tor · 等待 Orbot",
+  "torOn": "Tor 已连接",
+  "disconnect": "断开",
+  "connectZ": "连接可选的 Z-Library 帐户",
+  "email": "电子邮件",
+  "cancelLogin": "取消登录",
+  "remaining": "今日剩余下载次数",
+  "password": "密码（未保存）",
+  "connected": "已连接 Z-Library",
+  "connect": "连接",
+  "searchFilters": "搜索筛选",
+  "searchIn": "搜索范围",
+  "all": "全部",
+  "title": "标题",
+  "author": "作者",
+  "format": "格式",
+  "token": "此设备上仅存储会话令牌。",
+  "any": "不限",
+  "language": "语言",
+  "year": "年",
+  "placeholder": "书名、作者或 ISBN",
+  "more": "加载更多结果",
+  "save": "保存到我的设备",
+  "savedTitle": "已保存在此设备上",
+  "files": "文件",
+  "emptySearch": "按标题、作者或 ISBN 搜索。",
+  "authorNA": "作者未列出",
+  "emptyLibrary": "您的下载将显示在此处并保留在此设备上。",
+  "noAI": "无人工智能·无翻译",
+  "export": "导出文件",
+  "searchBooks": "搜索书籍",
+  "localFiles": "该设备上存储的文件",
+  "installOrbot": "安装 Orbot 以使用 Tor，然后返回此应用程序。",
+  "torAndroid": "Tor 可在安装了 Orbot 的 Android APK 中使用。",
+  "direct": "直接搜索。",
+  "torConfig": "Tor settings · Orbot",
+  "torActivated": "Tor 已启用用于搜索和下载。",
+  "starting": "奥博特正在启动。启用连接并返回此处。",
+  "orbotOpen": "打开并配置 Orbot",
+  "torZlib": "将 Tor 与 Z-Library 结合使用",
+  "torLibgen": "将 Tor 与 Library Genesis 结合使用",
+  "torConfigIntro": "选择要通过 Tor 搜索和下载的书库。安装并连接 Orbot 后即可启用 Tor。",
+  "orbotNotReady": "Orbot 已安装 · 未连接",
+  "orbotMissing": "Orbot 未安装",
+  "orbotReady": "已连接 Orbot",
+  "orbotUnavailable": "Tor 设置仅在 Android 应用程序中可用。",
+  "iosTorIntro": "从 App Store 安装 Orbot，打开它，启动 Tor 连接，然后批准 iOS VPN 配置文件。当 Orbot 显示已连接时返回 Blackreave。导入的文件保留在此浏览器中；清除其数据可能会删除它们。",
+  "iosTorScope": "在 iOS 上，Orbot 通过系统 VPN 隧道路由流量。 Blackreaven 无法启动、验证或单独选择存储库；隧道可能包含其他应用程序。",
+  "iosTorTitle": "使用 Orbot 在 iPhone 上使用 Tor",
+  "torRepoSaved": "Tor 首选项已保存。",
+  "iosOrbotLink": "App Store 上的 Orbot",
+  "iosTorButton": "设置 Tor",
+  "iosOnionLink": "洋葱浏览器（Tor 项目推荐）",
+  "iosTorCors": "该网络应用程序搜索开放图书馆并显示互联网档案馆中的开放副本。 LibGen 和 Z-Library 阻止浏览器查询。从 Internet Archive 下载文件，然后从文件导入。",
+  "webSearchIntro": "网络目录使用开放图书馆和互联网档案馆的开放副本。如果不可用，请打开“开放库”，在那里下载，然后从“文件”导入文件。",
+  "webZlibNote": "Android 应用程序中提供 Z-Library 登录和搜索。 Web 应用程序搜索 Open Library。",
+  "sourceOpenLibrary": "Open Library - open books",
+  "webSearchTitle": "在应用程序外搜索",
+  "webArchiveLoading": "正在检查开放格式...",
+  "webFindFiles": "显示可用文件",
+  "webArchiveNone": "此副本没有可用的公共下载格式。",
+  "webArchiveNote": "下载将在 Safari 中打开。返回此处并使用从文件导入将其保存在本地。",
+  "webSearchOpenLibrary": "搜索开放图书馆",
+  "webSearchZlib": "搜索 Z-Library",
+  "webSearchLibgen": "搜索图书馆创世记",
+  "webArchiveImport": "从文件导入下载的文件",
+  "imported": "本地保存的图书",
+  "importFile": "从文件导入",
+  "searching": "正在寻找...",
+  "webStoreNote": "书籍存储在该浏览器的本地存储中。将 Blackreaven 添加到您的主屏幕，以像网络应用程序一样使用它。",
+  "downloading": "正在下载",
+  "searchFailed": "搜索失败。",
+  "importError": "无法导入该文件。",
+  "saved": "保存到您本地的图书馆",
+  "noResults": "没有找到结果。尝试其他术语或删除过滤器。",
+  "downloadOpen": "打开",
+  "downloadLibrary": "查看我的图书馆",
+  "readifyPlay": "在 Google Play 上获取 Readify AI",
+  "noReader": "没有安装的应用程序可以打开此格式。尝试 Readify AI。",
+  "downloadFailed": "无法下载该文件。",
+  "readifySettings": "查看“设置”中的邀请码和选项",
+  "updateTitle": "黑利文更新",
+  "updateCheck": "检查 GitHub 是否有更新",
+  "updateChecking": "检查 GitHub...",
+  "updateDownload": "下载APK",
+  "updateCurrent": "您已经拥有最新版本。",
+  "updateAvailable": "有新版本可用",
+  "sessionOn": "此设备上连接的 Z-Library 会话。",
+  "connecting": "正在连接到 Z-Library...",
+  "updateError": "无法检查 GitHub。请稍后重试。",
+  "zOptional": "选修的。您的详细信息仅用于登录此设备。",
+  "sessionRemoved": "本地会话已​​删除。",
+  "donationTitle": "支持布莱克雷文",
+  "loginFailed": "无法登录。",
+  "btcTitle": "Bitcoin",
+  "xmrTitle": "Monero",
+  "registerZ": "官方 Z-Library 注册",
+  "usdcTitle": "USDC",
+  "donationIntro": "如果此应用程序对您有用，请在 Arbitrum 上使用 BTC、XMR 或 USDC 支持其开发。",
+  "usdcNetwork": "仲裁一·原生USDC（ERC-20）",
+  "usdcContract": "USDC 官方合约",
+  "btcLabel": "比特币地址",
+  "xmrNetwork": "门罗币网络",
+  "btcNetwork": "比特币网络",
+  "xmrLabel": "门罗币地址",
+  "usdcLabel": "USDC地址",
+  "copy": "复制",
+  "walletError": "未找到兼容的钱包。复制地址并打开您的钱包应用程序。",
+  "openWallet": "打开钱包",
+  "inviteCode": "邀请码",
+  "readifyTitle": "Readify AI · invitation",
+  "copied": "地址已复制。",
+  "rewardTitle": "邀请函中注明的奖励",
+  "reward1": "完成注册：7 天高清音频。",
+  "readifyIntro": "对于 AI 语音阅读，请使用此邀请链接和代码尝试 Readify AI。",
+  "reward2": "您的朋友听了 10 分钟：1 个语音克隆积分。",
+  "readifyLink": "Open Readify AI",
+  "openError": "无法在其他应用程序中打开此文件。"
+}
 }
 function dbOpen() { return new Promise((resolve,reject)=>{ const req=indexedDB.open(DB,1); req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'}); req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error) }) }
 async function allBooks(){const db=await dbOpen();return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result.sort((a,b)=>b.saved-a.saved));r.onerror=()=>reject(r.error)})}
@@ -68,16 +199,16 @@ async function putBook(book){const db=await dbOpen();return new Promise((resolve
 async function removeBook(id){const db=await dbOpen();return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
 const size=(n)=>n<1048576?`${Math.max(1,Math.round(n/1024))} KB`:`${(n/1048576).toFixed(1)} MB`
 const extSafe=(e)=>/^[a-z0-9]{1,8}$/i.test(e||'')?e.toLowerCase():'bin'
-const LANGS=[['','Cualquiera','Any'],['es','Español','Spanish'],['en','Inglés','English'],['pt','Portugués','Portuguese'],['fr','Francés','French'],['de','Alemán','German'],['it','Italiano','Italian'],['ru','Ruso','Russian'],['zh','Chino','Chinese'],['ca','Catalán','Catalan']]
+const LANGS=[['','Cualquiera','Any','不限'],['es','Español','Spanish','西班牙语'],['en','Inglés','English','英语'],['pt','Portugués','Portuguese','葡萄牙语'],['fr','Francés','French','法语'],['de','Alemán','German','德语'],['it','Italiano','Italian','意大利语'],['ru','Ruso','Russian','俄语'],['zh','Chino','Chinese','中文'],['ca','Catalán','Catalan','加泰罗尼亚语']]
 
 function App(){
-  const [lang,setLang]=useState(()=>{const saved=localStorage.getItem('blackreaven-language-v2');if(saved==='en'||saved==='es')return saved;if(localStorage.getItem('blackreaven-language')==='en')return 'en';const requested=new URLSearchParams(location.search).get('lang');return requested==='es'||requested==='en'?requested:'en'}), t=(key)=>STR[lang][key]||key
+  const [lang,setLang]=useState(()=>{const saved=localStorage.getItem('blackreaven-language-v2');if(['en','es','zh'].includes(saved))return saved;if(localStorage.getItem('blackreaven-language')==='en')return 'en';const requested=new URLSearchParams(location.search).get('lang');return ['es','en','zh'].includes(requested)?requested:'en'}), t=(key)=>STR[lang][key]||key
   const [tab,setTab]=useState(()=>{const v=new URLSearchParams(location.search).get('view');return ['buscar','biblioteca','ajustes'].includes(v)?v:'buscar'}),[lastDownloaded,setLastDownloaded]=useState(null),[downloadNotice,setDownloadNotice]=useState(null),[readerHelpId,setReaderHelpId]=useState(null),[updateInfo,setUpdateInfo]=useState(null),[webSearchFallback,setWebSearchFallback]=useState(null),[fuente,setFuente]=useState(()=>Capacitor.isNativePlatform()?'libgen':'openlibrary'),[archiveFiles,setArchiveFiles]=useState({}),[q,setQ]=useState('')
   const [filtros,setFiltros]=useState({modo:'todo',temas:['libros'],extension:'',idioma:'',anio:''})
   const [tor,setTor]=useState({pedido:torPedido(),instalado:false,listo:false}),[torRepos,setTorRepos]=useState(()=>preferenciasTor()),[items,setItems]=useState([]),[books,setBooks]=useState([]),[busy,setBusy]=useState(''),[message,setMessage]=useState(''),[page,setPage]=useState(1),[more,setMore]=useState(false)
   const [zLogin,setZLogin]=useState(false),[zEmail,setZEmail]=useState(''),[zPassword,setZPassword]=useState(''),[zAccount,setZAccount]=useState({connected:conectadoZ(),remaining:null})
   const refresh=async()=>setBooks(await allBooks())
-  useEffect(()=>{localStorage.setItem('blackreaven-language-v2',lang);document.documentElement.lang=lang},[lang])
+  useEffect(()=>{localStorage.setItem('blackreaven-language-v2',lang);document.documentElement.lang=lang==='zh'?'zh-CN':lang},[lang])
   useEffect(()=>{refresh();const poll=()=>estadoTor().then(s=>setTor(old=>({...old,...s}))).catch(()=>{});poll();const timer=setInterval(poll,2500);if(IOS_WEB){navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&location.pathname.includes('/app/'))navigator.serviceWorker.register('./sw.js').catch(()=>{})}return()=>clearInterval(timer)},[])
   useEffect(()=>{const id=setTimeout(()=>setMessage(''),4200);return()=>clearTimeout(id)},[message])
   const toggleTor=async()=>{
@@ -110,7 +241,7 @@ function App(){
   const openWallet=async(uri)=>{try{if(Capacitor.isNativePlatform()){await OpenFile.abrirBilletera({uri});return}location.href=uri}catch{setMessage(t('walletError'))}}
   const walletCard=(title,network,address,uri,label=title,contract=false)=><div className="wallet-method" key={label}><div className="wallet-title"><strong>{title}</strong><span>{network}</span></div><small>{label}</small><code>{address}</code><div className="wallet-actions"><button className="download" onClick={()=>copyAddress(address)}>{t('copy')}</button><button className="download" onClick={()=>openWallet(uri)}>{t('openWallet')}</button></div>{contract&&<small className="wallet-contract">{t('usdcContract')}: <code>{USDC_CONTRACT}</code></small>}</div>
   return <main>
-    <header><div className="brand"><img className="mark" src="./blackreaven-raven-logo.png" alt="Blackreaven raven, key and books"/><div><strong>Blackreaven</strong><small>for free e-Books</small></div></div><div className="head-actions"><button className="lang" onClick={()=>setLang(lang==='es'?'en':'es')} aria-label={lang==='en'?'Switch to Spanish':'Cambiar a inglés'}>{lang==='en'?'ES':'EN'}</button><button className={`tor ${tor.pedido&&tor.listo?'on':''}`} onClick={()=>IOS_WEB?setTab('ajustes'):toggleTor()}><Shield size={17}/>{IOS_WEB?t('iosTorButton'):tor.pedido?tor.listo?t('torOn'):t('torWait'):t('tor')}</button></div></header>
+    <header><div className="brand"><img className="mark" src="./blackreaven-raven-logo.png" alt="Blackreaven raven, key and books"/><div><strong>Blackreaven</strong><small>for free e-Books</small></div></div><div className="head-actions"><select className="lang" value={lang} onChange={e=>setLang(e.target.value)} aria-label={lang==='es'?'Idioma':lang==='zh'?'语言':'Language'}><option value="en">EN</option><option value="es">ES</option><option value="zh">中文</option></select><button className={`tor ${tor.pedido&&tor.listo?'on':''}`} onClick={()=>IOS_WEB?setTab('ajustes'):toggleTor()}><Shield size={17}/>{IOS_WEB?t('iosTorButton'):tor.pedido?tor.listo?t('torOn'):t('torWait'):t('tor')}</button></div></header>
     <div className="intro"><span className="eyebrow">{t('eyebrow')}</span><h1>{t('headline')}</h1><p>{t('intro')}</p></div>
     <nav><button className={tab==='buscar'?'selected':''} onClick={()=>setTab('buscar')}><Search size={16}/>{t('search')}</button><button className={tab==='biblioteca'?'selected':''} onClick={()=>{setTab('biblioteca');refresh()}}><Library size={16}/>{t('library')} <span>{books.length}</span></button><button className={tab==='ajustes'?'selected':''} onClick={()=>setTab('ajustes')}><Settings size={16}/>{t('settings')}</button></nav>
     {tab==='buscar'?<section>
@@ -118,7 +249,7 @@ function App(){
 
       <form className="search" onSubmit={search}><Search size={19}/><input value={q} onChange={e=>setQ(e.target.value)} placeholder={t('placeholder')}/><button disabled={!!busy||q.trim().length<2}>{t('search')}</button></form>
       {webSearchFallback&&<div className="web-search-fallback"><b>{t('webSearchTitle')}</b><p>{t('webSearchIntro')}</p><div className="ios-tor-links"><a className="download" href={externalSearchUrl('libgen',webSearchFallback.term)} target="_blank" rel="noreferrer">{t('webSearchLibgen')} ↗</a><a className="remove" href={externalSearchUrl('zlib',webSearchFallback.term)} target="_blank" rel="noreferrer">{t('webSearchZlib')} ↗</a><button className="remove" onClick={()=>{setTab('biblioteca');refresh();setTimeout(()=>document.getElementById('local-file-input')?.click(),100)}}>{t('importFile')}</button></div></div>}
-      <details className="filters"><summary>{t('searchFilters')}</summary><div className="filter-grid"><label>{t('searchIn')}<select value={filtros.modo} onChange={e=>setFiltros({...filtros,modo:e.target.value})}><option value="todo">{t('all')}</option><option value="titulo">{t('title')}</option><option value="autor">{t('author')}</option></select></label>{nativo()&&<label>{t('format')}<select value={filtros.extension} onChange={e=>setFiltros({...filtros,extension:e.target.value})}>{EXTENSIONES.map(x=><option key={x} value={x}>{x?x.toUpperCase():t('any')}</option>)}</select></label>}<label>{t('language')}<select value={filtros.idioma} onChange={e=>setFiltros({...filtros,idioma:e.target.value})}>{LANGS.map(([id,es,en])=><option key={id} value={id}>{lang==='es'?es:en}</option>)}</select></label><label>{t('year')}<input inputMode="numeric" maxLength={4} value={filtros.anio} onChange={e=>setFiltros({...filtros,anio:e.target.value.replace(/\D/g,'')})} placeholder="2020"/></label></div></details>
+      <details className="filters"><summary>{t('searchFilters')}</summary><div className="filter-grid"><label>{t('searchIn')}<select value={filtros.modo} onChange={e=>setFiltros({...filtros,modo:e.target.value})}><option value="todo">{t('all')}</option><option value="titulo">{t('title')}</option><option value="autor">{t('author')}</option></select></label>{nativo()&&<label>{t('format')}<select value={filtros.extension} onChange={e=>setFiltros({...filtros,extension:e.target.value})}>{EXTENSIONES.map(x=><option key={x} value={x}>{x?x.toUpperCase():t('any')}</option>)}</select></label>}<label>{t('language')}<select value={filtros.idioma} onChange={e=>setFiltros({...filtros,idioma:e.target.value})}>{LANGS.map(([id,es,en,zh])=><option key={id} value={id}>{lang==='es'?es:lang==='zh'?zh:en}</option>)}</select></label><label>{t('year')}<input inputMode="numeric" maxLength={4} value={filtros.anio} onChange={e=>setFiltros({...filtros,anio:e.target.value.replace(/\D/g,'')})} placeholder="2020"/></label></div></details>
       {busy&&<div className="status"><span className="spinner"/>{busy}</div>}
       <div className="results">{items.map(b=>{const id=b.md5||b.zid||b.openlibraryId,n=downloadNotice?.id===id,savedBook=books.find(x=>x.id===id),af=archiveFiles[b.openlibraryId];return <article key={id}><div className="cover">{b.portada?<img src={b.portada} alt="" loading="lazy"/>:<BookOpen/>}</div><div className="book-info"><h2>{b.titulo}</h2><p>{b.autor}{b.anio?` · ${b.anio}`:''}{b.editorial?` · ${b.editorial}`:''}</p><div className="chips"><span>{b.extension?.toUpperCase()||'EBOOK'}</span>{b.tamano&&<span>{b.tamano}</span>}{b.idioma&&<span>{b.idioma}</span>}</div>{b.fuente==='openlibrary'?<div className="book-actions"><button className="download" onClick={()=>loadArchiveFiles(b)} disabled={!b.openAccess||af?.loading}><Download size={15}/>{af?.loading?t('webArchiveLoading'):t('webFindFiles')}</button><a className="open-inline" href={b.iaIds?.[0]?`https://archive.org/details/${encodeURIComponent(b.iaIds[0])}`:`https://openlibrary.org${b.openlibraryKey}`} target="_blank" rel="noreferrer"><ExternalLink size={15}/>{t('open')}</a></div>:<div className="book-actions"><button className="download" disabled={!!busy} onClick={()=>download(b)}><Download size={15}/>{t('save')}</button><button className="open-inline" disabled={!savedBook} onClick={()=>savedBook&&openBook(savedBook)}><ExternalLink size={15}/>{t('downloadOpen')}</button></div>}{b.fuente==='openlibrary'&&af&&!af.loading&&<div className="archive-files"><p>{af.error||(!af.files.length?t('webArchiveNone'):t('webArchiveNote'))}</p>{af.files.map(f=><a key={f.name} href={f.url} target="_blank" rel="noreferrer">{f.extension.toUpperCase()} - {f.name} - {size(f.size)}</a>)}{af.files.length>0&&<button className="remove" onClick={()=>{setTab('biblioteca');refresh();setTimeout(()=>document.getElementById('local-file-input')?.click(),100)}}>{t('webArchiveImport')}</button>}</div>}</div>{readerHelpId===id&&<div className="reader-help"><strong>{t('noReader')}</strong><p>{t('inviteCode')}: <code>{READIFY_CODE}</code></p><div className="download-dialog-actions"><button className="download" onClick={()=>openExternal(READIFY_PLAY_URL)}><ExternalLink size={14}/>{t('readifyPlay')}</button><button className="remove" onClick={()=>setTab('ajustes')}>{t('readifySettings')}</button></div></div>}{n&&<div className={`download-dialog ${downloadNotice.status}`} role="status"><span>{downloadNotice.status==='loading'&&<span className="spinner"/>}{downloadNotice.text}</span>{downloadNotice.status==='done'&&<div className="download-dialog-actions"><button className="download" onClick={()=>openBook(downloadNotice.item)}><ExternalLink size={14}/>{t('downloadOpen')}</button><button className="remove" onClick={()=>{setTab('biblioteca');refresh()}}>{t('downloadLibrary')}</button></div>}</div>}</article>})}</div>
       {more&&<button className="more" disabled={!!busy} onClick={()=>search(null,page+1)}>{t('more')}</button>}{!items.length&&!busy&&<div className="empty"><BookOpen/><p>{t('emptySearch')}</p></div>}
@@ -127,7 +258,7 @@ function App(){
       {IOS_WEB&&<div className="settings-card ios-tor-card"><h2>{t('iosTorTitle')}</h2><p>{t('iosTorIntro')}</p><ol><li>{lang==='es'?'Instala Orbot desde App Store.':'Install Orbot from the App Store.'}</li><li>{lang==='es'?'En Orbot pulsa Start y aprueba la configuración VPN de iOS.':'In Orbot, tap Start and approve the iOS VPN configuration.'}</li><li>{lang==='es'?'Espera a que Orbot indique conexión y vuelve a esta pestaña.':'Wait for Orbot to show connected, then return to this tab.'}</li></ol><p className="ios-tor-scope">{t('iosTorScope')}</p><div className="ios-tor-links"><button className="download" onClick={()=>openExternal(ORBOT_IOS_URL)}><ExternalLink size={15}/>{t('iosOrbotLink')}</button><button className="remove" onClick={()=>openExternal(ONION_BROWSER_URL)}>{t('iosOnionLink')}</button></div><p className="ios-tor-note">{t('iosTorCors')}</p></div>}
       {!IOS_WEB&&<div className="settings-card tor-config"><div className="tor-config-heading"><div><h2>{t('torConfig')}</h2><p>{t('torConfigIntro')}</p></div><span className={'tor-state '+(tor.listo?'ready':'')}>{!nativo()?t('orbotUnavailable'):tor.listo?t('orbotReady'):tor.instalado?t('orbotNotReady'):t('orbotMissing')}</span></div><label className="tor-option"><input type="checkbox" checked={torRepos.libgen} disabled={!nativo()} onChange={e=>changeTorRepo('libgen',e.target.checked)}/><span>{t('torLibgen')}</span></label><label className="tor-option"><input type="checkbox" checked={torRepos.zlib} disabled={!nativo()} onChange={e=>changeTorRepo('zlib',e.target.checked)}/><span>{t('torZlib')}</span></label><button className="download orbot-button" onClick={configureOrbot}><Shield size={15}/>{nativo()&&!tor.instalado?t('installOrbot'):t('orbotOpen')}</button></div>}
       {nativo()?<div className="settings-card"><h2>{lang==='es'?'Cuenta de Z-Library':'Z-Library account'}</h2><p>{t('zOptional')}</p>{zAccount.connected?<div className="account-state"><span>{t('connected')}{zAccount.remaining!==null?` · ${zAccount.remaining} ${t('remaining')}`:''}</span><button className="remove" onClick={()=>{salirZ();setZAccount({connected:false,remaining:null});setMessage(t('sessionRemoved'))}}>{t('disconnect')}</button></div>:<form className="login settings-login" onSubmit={loginZ}><input type="email" required value={zEmail} onChange={e=>setZEmail(e.target.value)} placeholder={t('email')}/><input type="password" required value={zPassword} onChange={e=>setZPassword(e.target.value)} placeholder={t('password')}/><button disabled={!!busy}>{t('connect')}</button><small>{t('token')}</small></form>}<a className="download register-link" href={`${ZLIB_OFICIAL}/register`} target="_blank" rel="noreferrer"><ExternalLink size={15}/>{t('registerZ')}</a></div> : <div className="settings-card"><h2>Z-Library</h2><p>{t('webZlibNote')}</p></div>}
-      <div className="settings-card readify-card"><h2>{t('readifyTitle')}</h2><p>{t('readifyIntro')}</p><div className="invite-code"><span>{t('inviteCode')}</span><code>{READIFY_CODE}</code><button className="copy-code" onClick={async()=>{await navigator.clipboard?.writeText(READIFY_CODE);setMessage(lang==='es'?'C\u00f3digo copiado.':'Code copied.')}}>{t('copy')}</button></div><a className="download invite-link" href={READIFY_URL} target="_blank" rel="noreferrer"><ExternalLink size={15}/>{t('readifyLink')}</a><h3>{t('rewardTitle')}</h3><ol><li>{t('reward1')}</li><li>{t('reward2')}</li></ol></div>
+      <div className="settings-card readify-card"><h2>{t('readifyTitle')}</h2><p>{t('readifyIntro')}</p><div className="invite-code"><span>{t('inviteCode')}</span><code>{READIFY_CODE}</code><button className="copy-code" onClick={async()=>{await navigator.clipboard?.writeText(READIFY_CODE);setMessage(lang==='es'?'C\u00f3digo copiado.':lang==='zh'?'\u5df2\u590d\u5236\u9080\u8bf7\u7801':'Code copied.')}}>{t('copy')}</button></div><a className="download invite-link" href={READIFY_URL} target="_blank" rel="noreferrer"><ExternalLink size={15}/>{t('readifyLink')}</a><h3>{t('rewardTitle')}</h3><ol><li>{t('reward1')}</li><li>{t('reward2')}</li></ol></div>
       <div className="settings-card donate-card"><div className="donate-icon"><Bitcoin size={28}/></div><h2>{t('donationTitle')}</h2><p>{t('donationIntro')}</p><div className="wallet-list">
         {walletCard(t('btcTitle'),t('btcNetwork'),BTC_ADDRESS,`bitcoin:${BTC_ADDRESS}?label=Blackreaven&message=Donation`,t('btcLabel'))}
         {walletCard(t('xmrTitle'),t('xmrNetwork'),XMR_ADDRESS,`monero:${XMR_ADDRESS}?tx_description=Donation%20to%20Blackreaven`,t('xmrLabel'))}
