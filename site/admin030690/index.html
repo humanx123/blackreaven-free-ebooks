@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://blackreaven-site-stats.mdatosinfo.workers.dev; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'" />
+  <meta name="theme-color" content="#101018" />
+  <title>Blackreaven · Site stats</title>
+  <link rel="stylesheet" href="../landing.css" />
+  <style>
+    body{min-height:100vh}.admin{max-width:1120px;margin:0 auto;padding:44px 24px 80px}.admin-head{display:flex;justify-content:space-between;gap:20px;align-items:center;margin:26px 0 30px}.admin h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;margin:6px 0}.admin p{color:var(--muted);line-height:1.65}.admin-login,.panel{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#1b1a25,#15141d);padding:22px;margin:16px 0}.login-row{display:flex;gap:10px;max-width:620px}.login-row input{min-width:0;flex:1;padding:13px;border:1px solid #454052;border-radius:9px;background:#101018;color:var(--ink)}.login-row button,.refresh{padding:11px 16px;border:0;border-radius:9px;background:#b8a1ff;color:#171222;font-weight:700;cursor:pointer}.error{color:#ff9e9e!important}.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.kpi{border:1px solid #ffffff14;border-radius:13px;padding:17px;background:#ffffff05}.kpi span{display:block;color:var(--muted);font-size:12px}.kpi b{display:block;font-size:30px;margin-top:8px}.split{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.chart{width:100%;height:250px}.bars{display:grid;gap:8px}.bar-row{display:grid;grid-template-columns:120px 1fr 45px;gap:9px;align-items:center;font-size:12px}.bar{height:9px;border-radius:99px;background:#b8a1ff}.bar-bg{height:9px;border-radius:99px;background:#ffffff12;overflow:hidden}.bar-fill{height:100%;background:#b8a1ff;border-radius:99px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #ffffff12}th{color:var(--muted);font-weight:500}.admin-note{font-size:12px}.hidden{display:none!important}.admin-footer{display:flex;justify-content:space-between;align-items:center;gap:10px}.privacy-link{color:#c7b4ff}@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.admin{padding:24px 15px 60px}.admin-head{align-items:flex-start}.login-row{flex-direction:column}.bar-row{grid-template-columns:90px 1fr 35px}}
+  </style>
+</head>
+<body>
+  <main class="admin">
+    <a class="brand" href="../"><img src="../assets/blackreaven-raven-logo.png" alt=""/><span><b>Blackreaven</b><small>Site statistics</small></span></a>
+    <header class="admin-head"><div><p class="kicker"><span class="rule"></span>PRIVATE ADMIN DASHBOARD</p><h1>Site statistics</h1><p>Aggregated, consent-based activity. No visitor profiles or individual event history.</p></div><button class="refresh hidden" id="refresh">Refresh</button></header>
+    <section class="admin-login" id="login-panel"><h2>Admin access</h2><p>Enter the private dashboard token configured on the stats service. It is held only in this tab and is not saved.</p><form class="login-row" id="login-form"><input id="token" type="password" autocomplete="off" placeholder="Admin token" required/><button>View stats</button></form><p class="error hidden" id="login-error" role="alert"></p></section>
+    <section class="hidden" id="dashboard">
+      <div class="kpis" id="kpis"></div>
+      <div class="split">
+        <section class="panel"><h2>Daily activity · last 30 days</h2><canvas class="chart" id="chart" aria-label="Daily aggregated events"></canvas><p class="admin-note">Only events sent after a visitor accepts optional analytics consent are included.</p></section>
+        <section class="panel"><h2>Traffic source categories</h2><div class="bars" id="sources"></div><p class="admin-note">Referrer URLs and paths are discarded. “Direct or private” also includes browsers that hide referrers.</p></section>
+      </div>
+      <div class="split">
+        <section class="panel"><h2>Approximate country</h2><div id="countries"></div><p class="admin-note">Country is a broad edge-derived category, not precise location. Rare country values are grouped as “Other”.</p></section>
+        <section class="panel"><h2>What these numbers mean</h2><p>Downloads, donations, repository stars, and shares are counted as link or button clicks. GitHub star clicks are not confirmed stars; donations are not confirmed payments. Views are consented page loads, not unique people.</p><p class="admin-note">Aggregate counters are retained for up to 13 months, then deleted automatically. Analytics can be declined or withdrawn on the landing page.</p></section>
+      </div>
+    </section>
+    <footer class="admin-footer"><a class="privacy-link" href="../privacy/">Privacy notice</a><a class="privacy-link" href="../">Back to landing page</a></footer>
+  </main>
+  <script>
+    const API = 'https://blackreaven-site-stats.mdatosinfo.workers.dev';
+    const $ = (s) => document.querySelector(s);
+    let adminToken = '';
+    const sum = (rows, key) => Object.fromEntries(rows.map(x => [x[key], Number(x.count) || 0]));
+    function bars(target, rows, key) {
+      const max = Math.max(1, ...rows.map(r => Number(r.count) || 0));
+      target.replaceChildren(...(rows.length ? rows : [{[key]:'No data', count:0}]).map(r => {
+        const row = document.createElement('div'); row.className = 'bar-row';
+      const label = document.createElement('span'); label.textContent = r[key] === 'suppressed' ? 'Combined small groups' : r[key].replaceAll('_',' ');
+        const track = document.createElement('div'); track.className = 'bar-bg';
+        const fill = document.createElement('div'); fill.className = 'bar-fill'; fill.style.width = `${Math.max(0, Number(r.count) / max * 100)}%`; track.append(fill);
+        const count = document.createElement('b'); count.textContent = Number(r.count).toLocaleString();
+        row.append(label,track,count); return row;
+      }));
+    }
+    function drawChart(rows) {
+      const canvas = $('#chart'), ctx = canvas.getContext('2d'), ratio = devicePixelRatio || 1;
+      const w = canvas.clientWidth, h = canvas.clientHeight; canvas.width = w * ratio; canvas.height = h * ratio; ctx.scale(ratio,ratio);
+      ctx.clearRect(0,0,w,h);
+      const byDay = {};
+      for (const r of rows) byDay[r.day] = (byDay[r.day] || 0) + Number(r.count || 0);
+      const days = Object.keys(byDay).sort(); if (!days.length) { ctx.fillStyle='#a09db1'; ctx.fillText('No consented activity yet', 12, 28); return; }
+      const max = Math.max(1, ...Object.values(byDay)), gap = 3, barW = Math.max(2,(w-gap*(days.length-1))/days.length);
+      ctx.fillStyle = '#b8a1ff'; days.forEach((d,i) => { const bh = Math.max(2,(byDay[d]/max)*(h-28)); ctx.fillRect(i*(barW+gap),h-bh-18,barW,bh); });
+      ctx.fillStyle='#a09db1';ctx.font='11px sans-serif';ctx.fillText(`${days[0]} — ${days.at(-1)}`,4,h-3);ctx.fillText(`peak ${max.toLocaleString()}`,4,14);
+    }
+    async function load() {
+      const res = await fetch(`${API}/stats`, { headers: { Authorization: `Bearer ${adminToken}` }, cache:'no-store' });
+      if (res.status === 401) throw new Error('That token was not accepted.');
+      if (!res.ok) throw new Error(`Stats service returned ${res.status}.`);
+      const data = await res.json(), t = sum(data.totals || [], 'event');
+      const tiles = [['Consented views',t.view],['Download clicks',t.download],['Donation clicks',t.donate],['GitHub star-link clicks',t.star_link],['Share clicks',t.share]];
+      $('#kpis').replaceChildren(...tiles.map(([label,value])=>{const e=document.createElement('div');e.className='kpi';const s=document.createElement('span');s.textContent=label;const b=document.createElement('b');b.textContent=(value||0).toLocaleString();e.append(s,b);return e;}));
+      bars($('#sources'), data.sources || [], 'source'); bars($('#countries'), data.countries || [], 'country'); drawChart(data.daily || []);
+      $('#login-panel').classList.add('hidden'); $('#dashboard').classList.remove('hidden'); $('#refresh').classList.remove('hidden'); $('#login-error').classList.add('hidden');
+    }
+    $('#login-form').addEventListener('submit', async e=>{e.preventDefault();adminToken=$('#token').value;$('#token').value='';try{await load()}catch(err){$('#login-error').textContent=err.message;$('#login-error').classList.remove('hidden');adminToken='';}});
+    $('#refresh').addEventListener('click',async()=>{try{await load()}catch(e){$('#dashboard').classList.add('hidden');$('#login-panel').classList.remove('hidden');$('#login-error').textContent=e.message;$('#login-error').classList.remove('hidden');}});
+    window.addEventListener('resize',()=>{if(!$('#dashboard').classList.contains('hidden'))fetch(`${API}/stats`,{headers:{Authorization:`Bearer ${adminToken}`},cache:'no-store'}).then(r=>r.json()).then(d=>drawChart(d.daily||[])).catch(()=>{});});
+  </script>
+</body>
+</html>

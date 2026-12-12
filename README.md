@@ -42,6 +42,14 @@ In the web app, book search uses the browser-accessible Open Library catalog and
 
 Donation addresses and wallet links for Bitcoin, Monero, and USDC on Arbitrum are listed on the [project website](https://humanx123.github.io/blackreaven-free-ebooks/#support). For USDC, use Arbitrum One and native USDC (Circle contract: `0xaf88d065e77c8cC2239327C5EDb3A432268e5831`).
 
+## Optional site statistics
+
+The landing page asks for opt-in before sending page-view or link-click counters. The Cloudflare Worker in `worker/` stores daily aggregates only: action type, a broad country group, and a coarse source category. It does not store IP addresses, full referrers, visitor IDs, or individual event records in D1. Aggregate rows expire after 13 months. Declining or withdrawing consent stops future collection in that browser; see the [privacy notice](https://humanx123.github.io/blackreaven-free-ebooks/privacy/).
+
+The private dashboard is at `/admin030690/` on the GitHub Pages site. It requires the `ADMIN_TOKEN` Cloudflare Worker secret; the token is never committed. Download, donation, star, and share figures are click counts, not confirmed downloads, payments, or GitHub stars. Views count opted-in page loads, not unique visitors.
+
+To deploy or update the stats service, from `worker/` run `wrangler d1 migrations apply blackreaven-site-stats --remote` and `wrangler deploy`. Set or rotate dashboard access with `wrangler secret put ADMIN_TOKEN`.
+
 ## Build from source
 
 ```sh

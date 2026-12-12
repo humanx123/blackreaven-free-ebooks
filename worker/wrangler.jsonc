@@ -1,0 +1,17 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "blackreaven-site-stats",
+  "main": "index.js",
+  "compatibility_date": "2026-12-11",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["17 3 * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "blackreaven-site-stats",
+      "database_id": "c41f4821-4297-4d10-b059-7afe422f80b1",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
