@@ -192,7 +192,7 @@ function App() {
       <select className="idioma" value={lang} onChange={(e) => setLang(e.target.value)} aria-label={t('interfaceLanguage')}>
         <option value="en">EN</option><option value="es">ES</option><option value="zh">中文</option>
       </select>
-      <button className={`tor ${torPedido ? (tor.listo ? 'listo' : 'espera') : ''}`} onClick={alternarTor} aria-pressed={torPedido}>
+      <button className={`tor ${torPedido ? (tor.listo ? 'listo' : 'espera') : ''}`} onClick={alternarTor} aria-pressed={torPedido} aria-label={t('tor')}>
         <Shield size={16} /><span>{IOS_WEB ? t('iosTorButton') : torPedido ? (tor.listo ? t('torOn') : t('torWait')) : t('tor')}</span>
       </button>
     </header>

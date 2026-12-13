@@ -135,7 +135,8 @@ footer span { flex: 0 0 100%; }
 @media (min-width: 620px) {
   .filtros > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (max-width: 350px) {
+@media (max-width: 370px) {
+  .tor span { display: none; }
   .nombre small { display: none; }
   nav button svg { display: none; }
 }
