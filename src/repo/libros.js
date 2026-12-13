@@ -1,8 +1,7 @@
-// Libros: Library Genesis (páginas de libgen.li) y Z-Library (su API para móviles, «EAPI»).
-// Mismo comportamiento que la app de escritorio (backend/puente/libgen.py y zlib.py).
+// Fuentes de libros. Abiertas: Project Gutenberg y Open Library / Internet Archive. Además Library Genesis y Z-Library (solo Android).
 // La contraseña de Z-Library nunca se guarda: solo el id de usuario y la clave de sesión que devuelve el inicio de sesión.
-import { leerPref, guardarPref } from './datos.js'
-import { ErrorRed, describir, json, pedir, torPedido, torPara } from './red.js'
+import { leerPref, guardarPref } from './prefs.js'
+import { ErrorApp, describir, json, pedir, torPara } from './red.js'
 
 /** Web oficial de Z-Library (inicio de sesión y registro). */
 export const ZLIB_OFICIAL = 'https://z-library.sk'
@@ -10,14 +9,11 @@ export const ZLIB_OFICIAL = 'https://z-library.sk'
 export const AJUSTES_LIBROS = {
   libgen_espejo: 'li',
   zlib_dominios: ['z-lib.gd', 'z-library.ec', 'z-library.sk', '1lib.sk'],
-  scihub_espejos: ['https://sci-hub.ru', 'https://sci-hub.se', 'https://sci-hub.st', 'https://sci-hub.su'],
 }
 export const ajustesLibros = () => ({ ...AJUSTES_LIBROS, ...leerPref('lit.libros', {}) })
-export const guardarAjustesLibros = (cambios) => guardarPref('lit.libros', { ...leerPref('lit.libros', {}), ...cambios })
 
 export const TEMAS_LIBGEN = [['libros', 'l', 'Libros'], ['ficcion', 'f', 'Ficción'], ['articulos', 'a', 'Artículos'], ['revistas', 'm', 'Revistas'], ['comics', 'c', 'Cómics'], ['normas', 's', 'Normas']]
 export const EXTENSIONES = ['', 'pdf', 'epub', 'djvu', 'mobi', 'azw3', 'fb2']
-export const IDIOMAS_LIBROS = [['', 'Cualquiera'], ['es', 'Español'], ['en', 'Inglés'], ['pt', 'Portugués'], ['fr', 'Francés'], ['de', 'Alemán'], ['it', 'Italiano'], ['ru', 'Ruso'], ['zh', 'Chino'], ['ca', 'Catalán']]
 const IDIOMA_EN = { es: 'spanish', en: 'english', pt: 'portuguese', fr: 'french', de: 'german', it: 'italian', ru: 'russian', zh: 'chinese', ca: 'catalan' }
 const VARIANTES = {
   es: ['spanish', 'español', 'espanol', 'castellano'], en: ['english'], pt: ['portuguese', 'português', 'portugues'],
@@ -26,8 +22,6 @@ const VARIANTES = {
 }
 
 const limpio = (t) => String(t || '').replace(/\s+/g, ' ').trim()
-const partirAutores = (a) => limpio(a).split(/;|,(?=\s*[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s)/).map((x) => x.replace(/\((author|editor|ed\.)\)/gi, '').trim()).filter(Boolean).slice(0, 8)
-const rutaTexto = (r) => (r.porTor ? ' (por Tor)' : '')
 
 // ---------------------------------------------------------------------------
 // Library Genesis
@@ -37,7 +31,7 @@ const baseLibgen = () => `https://libgen.${String(ajustesLibros().libgen_espejo 
 /** buscarLibgen(q, { modo: todo|titulo|autor, temas, pagina, extension, idioma, anio }) */
 export async function buscarLibgen(q, { modo = 'todo', temas = ['libros'], pagina = 1, extension = '', idioma = '', anio = '' } = {}) {
   q = limpio(q)
-  if (q.length < 3) throw new Error('LibGen necesita al menos 3 caracteres.')
+  if (q.length < 3) throw new ErrorApp('E_SHORT', '3')
   const base = baseLibgen()
   const p = new URLSearchParams({ req: q })
   for (const c of { titulo: ['t'], autor: ['a'] }[modo] || ['t', 'a', 's', 'y', 'p', 'i']) p.append('columns[]', c)
@@ -47,8 +41,8 @@ export async function buscarLibgen(q, { modo = 'todo', temas = ['libros'], pagin
   p.set('filesuns', 'all'); p.set('res', '50'); p.set('page', String(Math.max(1, Math.min(50, pagina))))
   const r = await pedir(`${base}/index.php?${p}`, { cabeceras: { Cookie: 'covers=on' }, tiempo: 40000, tor: torPara('libgen') })
   if (r.status >= 400 || !r.texto.includes('tablelibgen')) {
-    if (r.status < 400 && /no files were found|nothing found|0 files/i.test(r.texto)) return { libros: [], hayMas: false, ruta: rutaTexto(r) }
-    throw new Error(`LibGen (${new URL(base).hostname}) no devolvió resultados: ${describir(r)}. Prueba otro espejo en Ajustes${torPedido() ? '' : ' o activa Tor'}.`)
+    if (r.status < 400 && /no files were found|nothing found|0 files/i.test(r.texto)) return { libros: [], hayMas: false }
+    throw new ErrorApp('E_SITE', `${new URL(base).hostname} · ${describir(r)}`)
   }
   const doc = new DOMParser().parseFromString(r.texto, 'text/html')
   const tabla = doc.getElementById('tablelibgen')
@@ -68,76 +62,103 @@ export async function buscarLibgen(q, { modo = 'todo', temas = ['libros'], pagin
     if (!titulo || !md5 || vistos.has(md5)) continue
     const img = o ? tds[0].querySelector('img[src]') : null
     const libro = {
-      fuente: 'libgen', md5, titulo: titulo.slice(0, 500), autor: limpio(tds[o + 1].textContent).slice(0, 400),
+      id: md5, fuente: 'libgen', md5, titulo: titulo.slice(0, 500), autor: limpio(tds[o + 1].textContent).slice(0, 400),
       editorial: limpio(tds[o + 2].textContent).slice(0, 200), anio: limpio(tds[o + 3].textContent).slice(0, 10),
       idioma: limpio(tds[o + 4].textContent).slice(0, 40), paginas: limpio(tds[o + 5].textContent).slice(0, 20),
       tamano: limpio(tds[o + 6].textContent).slice(0, 20), extension: limpio(tds[o + 7].textContent).toLowerCase().slice(0, 10),
       portada: img && /covers/.test(img.getAttribute('src')) ? new URL(img.getAttribute('src'), base).href.replace('_small', '') : '',
-      doi: ((tds[o].textContent.match(/DOI:\s*(10\.\S+)/) || [])[1] || '').trim(),
     }
-    libro.autores = partirAutores(libro.autor)
     if (extension && libro.extension !== extension) continue
     if (anio && !libro.anio.includes(anio)) continue
     if (idioma && !(VARIANTES[idioma] || [idioma]).some((v) => libro.idioma.toLowerCase().includes(v))) continue
     vistos.add(md5)
     libros.push(libro)
   }
-  return { libros, hayMas: filas.length >= 25, ruta: rutaTexto(r) }
+  return { libros, hayMas: filas.length >= 25 }
 }
 
-/** Búsqueda web compatible con CORS: Open Library y copias abiertas de Internet Archive. */
+// ---------------------------------------------------------------------------
+// Catálogos abiertos: libros de dominio público o de acceso libre
+// ---------------------------------------------------------------------------
+const IDIOMA_OL = { es: 'spa', en: 'eng', pt: 'por', fr: 'fre', de: 'ger', it: 'ita', ru: 'rus', zh: 'chi', ca: 'cat' }
+
+/** Project Gutenberg (catálogo OPDS oficial). Cada resultado trae sus formatos en `opciones`. */
+export async function buscarGutenberg(q, { modo = 'todo', idioma = '', pagina = 1 } = {}) {
+  q = limpio(q)
+  if (q.length < 2) throw new ErrorApp('E_SHORT', '2')
+  const prefijo = { titulo: 't.', autor: 'a.' }[modo] || ''
+  const consulta = [idioma && `l.${idioma}`, ...q.split(' ').map((x) => prefijo + x)].filter(Boolean).join(' ')
+  const p = new URLSearchParams({ query: consulta, start_index: String((pagina - 1) * 25 + 1) })
+  const r = await pedir(`https://www.gutenberg.org/ebooks/search.opds/?${p}`, { tor: torPara('gutenberg') })
+  const doc = r.status < 400 ? new DOMParser().parseFromString(r.texto, 'text/xml') : null
+  if (!doc?.getElementsByTagName('feed').length) throw new ErrorApp('E_SITE', `gutenberg.org · ${describir(r)}`)
+  const texto = (e, nombre) => limpio(e.getElementsByTagName(nombre)[0]?.textContent)
+  const entradas = [...doc.getElementsByTagName('entry')]
+  const libros = entradas.map((e) => {
+    const num = (texto(e, 'id').match(/\/ebooks\/(\d+)\.opds/) || [])[1]
+    if (!num) return null
+    const [, titulo, lengua] = texto(e, 'title').match(/^(.*?)(?: \(([A-Z][a-z]+)\))?$/) || []
+    const enlace = (tipo) => `https://www.gutenberg.org/ebooks/${num}.${tipo}`
+    return {
+      id: `pg-${num}`, fuente: 'gutenberg', titulo: titulo.slice(0, 500), autor: texto(e, 'content').slice(0, 400), anio: '', idioma: lengua || 'English',
+      portada: `https://www.gutenberg.org/cache/epub/${num}/pg${num}.cover.medium.jpg`, pagina: `https://www.gutenberg.org/ebooks/${num}`,
+      opciones: [{ extension: 'epub', url: enlace('epub3.images') }, { extension: 'mobi', etiqueta: 'Kindle', url: enlace('kf8.images') }, { extension: 'txt', url: enlace('txt.utf-8') }],
+    }
+  }).filter(Boolean)
+  return { libros, hayMas: entradas.length >= 25 }
+}
+
+/** Open Library, solo obras con copia de lectura pública en Internet Archive. Los formatos se piden aparte (formatosArchive). */
 export async function buscarOpenLibrary(q, { modo = 'todo', idioma = '', anio = '', pagina = 1 } = {}) {
   q = limpio(q)
-  if (q.length < 2) throw new Error('Escribe al menos 2 caracteres.')
+  if (q.length < 2) throw new ErrorApp('E_SHORT', '2')
   const params = new URLSearchParams({
-    [modo === 'titulo' ? 'title' : modo === 'autor' ? 'author' : 'q']: q,
-    fields: 'key,title,author_name,first_publish_year,cover_i,ia,availability,language,has_fulltext',
-    limit: '25', page: String(Math.max(1, Math.min(100, pagina))),
+    q: [q, 'ebook_access:public', idioma && `language:${IDIOMA_OL[idioma]}`, /^\d{4}$/.test(anio) && `publish_year:${anio}`].filter(Boolean).join(' '),
+    fields: 'key,title,author_name,first_publish_year,cover_i,ia,availability,language', limit: '25', page: String(pagina),
   })
-  const response = await fetch(`https://openlibrary.org/search.json?${params}`, { headers: { Accept: 'application/json' } })
-  if (!response.ok) throw new Error(`Open Library respondió HTTP ${response.status}.`)
-  const data = await response.json()
-  const langMap = { es: 'spa', en: 'eng', pt: 'por', fr: 'fre', de: 'ger', it: 'ita', ru: 'rus', zh: 'chi', ca: 'cat' }
-  const books = (data.docs || []).map((d) => {
-    const ids = Array.isArray(d.ia) ? d.ia : d.ia ? [d.ia] : []
-    const id = String(d.key || '').replace(/^\/works\//, '')
+  if (modo === 'titulo') { params.set('title', q); params.set('q', params.get('q').slice(q.length + 1)) }
+  if (modo === 'autor') { params.set('author', q); params.set('q', params.get('q').slice(q.length + 1)) }
+  const r = await pedir(`https://openlibrary.org/search.json?${params}`, { cabeceras: { Accept: 'application/json' }, tor: torPara('openlibrary') })
+  const data = r.status < 400 ? json(r) : null
+  if (!data) throw new ErrorApp('E_SITE', `openlibrary.org · ${describir(r)}`)
+  const libros = (data.docs || []).map((d) => {
+    const ids = [...new Set([d.availability?.identifier, ...[].concat(d.ia || [])].filter(Boolean))]
+    const lenguas = [].concat(d.language || [])
     return {
-      fuente: 'openlibrary', openlibraryId: id, openlibraryKey: d.key || '', iaIds: ids,
-      openAccess: d.availability?.status === 'open', titulo: limpio(d.title).slice(0, 500),
-      autor: limpio(Array.isArray(d.author_name) ? d.author_name.join('; ') : '' ).slice(0, 400),
-      anio: String(d.first_publish_year || ''), idioma: Array.isArray(d.language) ? d.language[0] || '' : '',
-      extension: 'ebook', portada: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '',
+      id: `ol-${String(d.key || '').replace(/\W+/g, '-')}`, fuente: 'openlibrary', iaIds: ids.slice(0, 4), titulo: limpio(d.title).slice(0, 500),
+      autor: limpio([].concat(d.author_name || []).join('; ')).slice(0, 400), anio: String(d.first_publish_year || ''),
+      idioma: idioma ? IDIOMA_OL[idioma] : lenguas.length === 1 ? lenguas[0] : '', portada: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '',
+      pagina: ids[0] ? `https://archive.org/details/${encodeURIComponent(ids[0])}` : `https://openlibrary.org${d.key}`,
     }
-  }).filter((b) => b.titulo && b.iaIds.length && b.openAccess)
-  const filtered = books.filter((b) => (!anio || b.anio.includes(anio)) && (!idioma || b.idioma === (langMap[idioma] || idioma)))
-  return { libros: filtered, hayMas: Number(data.num_found || 0) > pagina * 25, ruta: 'Open Library · Internet Archive' }
+  }).filter((b) => b.titulo && b.iaIds.length)
+  return { libros, hayMas: Number(data.num_found || 0) > pagina * 25 }
 }
 
-/** Lista solo archivos de lectura pública; el binario se abre como descarga del navegador y puede importarse después. */
-export async function archivosInternetArchive(identifier) {
-  if (!/^[a-zA-Z0-9._-]{1,200}$/.test(String(identifier || ''))) throw new Error('Identificador de Internet Archive inválido.')
-  const response = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}`, { headers: { Accept: 'application/json' } })
-  if (!response.ok) throw new Error(`Internet Archive respondió HTTP ${response.status}.`)
-  const data = await response.json()
-  const extensions = new Set(['epub', 'pdf', 'mobi', 'azw3', 'djvu', 'fb2', 'txt'])
-  return (data.files || []).filter((f) => {
-    const ext = String(f.name || '').split('.').pop().toLowerCase()
-    return extensions.has(ext) && !f.private && Number(f.size || 0) > 0
-  }).map((f) => {
-    const ext = String(f.name).split('.').pop().toLowerCase()
-    const path = String(f.name).split('/').map(encodeURIComponent).join('/')
-    return { name: f.name, extension: ext, size: Number(f.size || 0), url: `https://archive.org/download/${encodeURIComponent(identifier)}/${path}` }
-  }).sort((a, b) => ['epub', 'pdf', 'mobi', 'azw3', 'fb2', 'djvu', 'txt'].indexOf(a.extension) - ['epub', 'pdf', 'mobi', 'azw3', 'fb2', 'djvu', 'txt'].indexOf(b.extension))
+const ORDEN_FORMATO = ['epub', 'pdf', 'mobi', 'azw3', 'fb2', 'djvu', 'txt']
+
+/** Archivos públicos de la primera copia de Internet Archive que los tenga. */
+export async function formatosArchive(ids) {
+  for (const id of ids) {
+    if (!/^[\w.-]{1,200}$/.test(id)) continue
+    const r = await pedir(`https://archive.org/metadata/${encodeURIComponent(id)}`, { cabeceras: { Accept: 'application/json' }, tor: torPara('openlibrary') })
+    const archivos = (json(r)?.files || []).map((f) => ({
+      nombre: String(f.name || ''), extension: String(f.name || '').split('.').pop().toLowerCase(), tamano: Number(f.size || 0), privado: f.private === 'true' || f.private === true,
+    })).filter((f) => !f.privado && f.tamano > 0 && ORDEN_FORMATO.includes(f.extension) && !/_text\.pdf$|_meta\.txt$/i.test(f.nombre))
+    if (!archivos.length) continue
+    return archivos.sort((a, b) => ORDEN_FORMATO.indexOf(a.extension) - ORDEN_FORMATO.indexOf(b.extension) || b.tamano - a.tamano).slice(0, 8)
+      .map((f) => ({ ...f, url: `https://archive.org/download/${encodeURIComponent(id)}/${f.nombre.split('/').map(encodeURIComponent).join('/')}` }))
+  }
+  return []
 }
 
 /** Enlace directo de LibGen por md5: ads.php → get.php?md5=…&key=… */
 export async function enlaceLibgen(md5) {
-  if (!/^[0-9a-f]{32}$/i.test(md5 || '')) throw new Error('El resultado no tiene un md5 válido.')
+  if (!/^[0-9a-f]{32}$/i.test(md5 || '')) throw new ErrorApp('E_LINK')
   const base = baseLibgen()
   const r = await pedir(`${base}/ads.php?md5=${md5}`, { tiempo: 40000, tor: torPara('libgen') })
-  if (r.status >= 400) throw new Error(`LibGen respondió ${describir(r)}.`)
+  if (r.status >= 400) throw new ErrorApp('E_SITE', `${new URL(base).hostname} · ${describir(r)}`)
   const m = r.texto.match(/href=["']([^"']*get\.php\?md5=[0-9a-f]{32}[^"']*key=[^"'&]+[^"']*)["']/i)
-  if (!m) throw new Error('LibGen no dio el enlace de descarga (puede estar en mantenimiento; prueba otro espejo).')
+  if (!m) throw new ErrorApp('E_LINK')
   return new URL(m[1].replace(/&amp;/g, '&'), base).href
 }
 
@@ -162,33 +183,31 @@ function cabecerasZ(conSesion = true) {
 async function peticionZ(metodo, ruta, datos, conSesion = true) {
   const errores = []
   const doms = dominiosZ()
-  if (!doms.length) throw new Error('No hay dominios de Z-Library en Ajustes.')
   for (const base of doms) {
     const host = new URL(base).hostname
     let r
     try {
       r = await pedir(base + ruta + (metodo === 'GET' && datos ? `?${new URLSearchParams(datos)}` : ''), { metodo, datos: metodo === 'POST' ? datos : undefined, cabeceras: cabecerasZ(conSesion), tiempo: 40000, tor: torPara('zlib') })
     } catch (e) {
-      if (e instanceof ErrorRed && /navegador/.test(e.message)) throw new Error('Z-Library solo funciona en la app Android (no permite consultas desde el navegador).')
-      errores.push(`${host}: ${e.message}`); continue
+      if (e.codigo === 'E_TOR') throw e
+      errores.push(host); continue
     }
     const j = json(r)
     if (!j) { errores.push(`${host}: ${describir(r)}`); continue }
     if ([1, true, '1'].includes(j.success)) return { j, base, r }
     const msg = String(j.error || describir(r))
-    if (/invalid credentials|please login|not logged/i.test(msg)) throw new Error(conSesion ? 'La sesión de Z-Library caducó. Vuelve a iniciar sesión en Ajustes → Literatura.' : 'Correo o contraseña incorrectos.')
-    if (r.status < 500 && !/access denied/i.test(msg)) throw new Error(`Z-Library (${host}): ${msg}`)
+    if (/invalid credentials|please login|not logged/i.test(msg)) throw new ErrorApp(conSesion ? 'E_SESSION' : 'E_CREDENTIALS')
+    if (r.status < 500 && !/access denied/i.test(msg)) throw new ErrorApp('E_SITE', `${host} · ${msg}`)
     errores.push(`${host}: ${msg}`)
   }
-  throw new Error(`Ningún dominio de Z-Library respondió (${errores.slice(0, 4).join('; ')}). Revisa los dominios en Ajustes${torPedido() ? '' : ' o activa Tor'}.`)
+  throw new ErrorApp('E_SITE', errores[0] || 'Z-Library')
 }
 
 export async function entrarZ(correo, contrasena) {
-  if (!correo || !contrasena) throw new Error('Escribe el correo y la contraseña de Z-Library.')
   const { j, base } = await peticionZ('POST', '/eapi/user/login', { email: correo.trim(), password: contrasena }, false)
   const u = j.user || {}
   const userkey = u.remix_userkey || u.remix_user_key
-  if (!u.id || !userkey) throw new Error('Z-Library no devolvió una sesión válida.')
+  if (!u.id || !userkey) throw new ErrorApp('E_CREDENTIALS')
   guardarPref('lit.zlib', { userid: String(u.id), userkey: String(userkey), nombre: u.name || '' })
   return { dominio: base, ...(await cuotaZ().catch(() => ({}))) }
 }
@@ -204,13 +223,13 @@ export async function cuotaZ() {
 
 export async function buscarZlib(q, { modo = 'todo', extension = '', idioma = '', orden = 'relevancia', pagina = 1, anio = '' } = {}) {
   q = limpio(q)
-  if (q.length < 2) throw new Error('Escribe al menos 2 caracteres.')
+  if (q.length < 2) throw new ErrorApp('E_SHORT', '2')
   const datos = [['message', q], ['page', String(Math.max(1, Math.min(100, pagina)))], ['limit', '50']]
   if (extension) datos.push(['extensions[]', extension])
   if (idioma) datos.push(['languages[]', IDIOMA_EN[idioma] || idioma])
   if (ORDEN_Z[orden]) datos.push(['order', ORDEN_Z[orden]])
   if (/^\d{4}$/.test(anio)) datos.push(['yearFrom', anio], ['yearTo', anio])
-  const { j, base, r } = await peticionZ('POST', '/eapi/book/search', datos)
+  const { j, base } = await peticionZ('POST', '/eapi/book/search', datos)
   let res = (j.books || []).map((b) => {
     const id = String(b.id || ''); const hash = String(b.hash || '')
     if (!/^\d+$/.test(id) || !/^[0-9a-zA-Z]+$/.test(hash)) return null
@@ -219,8 +238,8 @@ export async function buscarZlib(q, { modo = 'todo', extension = '', idioma = ''
     if (portada.startsWith('/')) portada = portada.includes('not-exists') ? '' : base + portada
     const md5 = String(b.md5 || '').toLowerCase()
     return {
-      fuente: 'zlib', zid: id, zhash: hash, md5: /^[0-9a-f]{32}$/.test(md5) ? md5 : '',
-      titulo: limpio(b.title).slice(0, 500) || `Libro ${id}`, autor: limpio(b.author).slice(0, 400), autores: partirAutores(b.author),
+      id: /^[0-9a-f]{32}$/.test(md5) ? md5 : id, fuente: 'zlib', zid: id, zhash: hash, md5: /^[0-9a-f]{32}$/.test(md5) ? md5 : '',
+      titulo: limpio(b.title).slice(0, 500) || `Book ${id}`, autor: limpio(b.author).slice(0, 400), 
       editorial: limpio(b.publisher).slice(0, 200), anio: ['0', 'None'].includes(anioB) ? '' : anioB.slice(0, 10),
       idioma: limpio(b.language).slice(0, 40), paginas: b.pages ? String(b.pages) : '', extension: String(b.extension || '').toLowerCase(),
       tamano: String(b.filesizeString || b.filesize || ''), portada, pagina: b.href ? (b.href.startsWith('/') ? base + b.href : b.href) : '',
@@ -230,33 +249,24 @@ export async function buscarZlib(q, { modo = 'todo', extension = '', idioma = ''
   if (modo === 'autor' && claves.length) res = res.filter((x) => claves.every((k) => x.autor.toLowerCase().includes(k))).length ? res.filter((x) => claves.every((k) => x.autor.toLowerCase().includes(k))) : res
   if (modo === 'titulo' && claves.length) res = res.filter((x) => claves.every((k) => x.titulo.toLowerCase().includes(k))).length ? res.filter((x) => claves.every((k) => x.titulo.toLowerCase().includes(k))) : res
   const total = Number(j.pagination?.total_pages || 0)
-  return { libros: res, hayMas: total ? pagina < total : res.length >= 50, ruta: rutaTexto(r) }
+  return { libros: res, hayMas: total ? pagina < total : res.length >= 50 }
 }
 
 /** Con sesión: enlace de Z-Library (cuenta en su límite diario). Sin sesión o si falla: LibGen por md5. */
 export async function enlaceLibro(libro) {
-  if (libro.fuente === 'libgen') return { url: await enlaceLibgen(libro.md5), via: 'LibGen' }
-  let error = ''
+  if (libro.url) return { url: libro.url, fuente: libro.fuente }
+  if (libro.fuente === 'libgen') return { url: await enlaceLibgen(libro.md5), fuente: 'libgen' }
+  let error = new ErrorApp('E_NEEDS_LOGIN')
   if (conectadoZ()) {
     try {
       const { j, base } = await peticionZ('GET', `/eapi/book/${libro.zid}/${encodeURIComponent(libro.zhash)}/file`)
-      const f = j.file || {}
-      const url = f.downloadLink || j.downloadLink || j.url
-      if (url) return { url: url.startsWith('/') ? base + url : url, via: 'Z-Library' }
-      error = `Z-Library no dio enlace (${f.description || j.error || 'quizá agotaste el límite diario'}).`
-    } catch (e) { error = e.message }
+      const url = j.file?.downloadLink || j.downloadLink || j.url
+      if (url) return { url: url.startsWith('/') ? base + url : url, fuente: 'zlib' }
+      error = new ErrorApp('E_QUOTA')
+    } catch (e) { error = e }
   }
   if (libro.md5) {
-    try { return { url: await enlaceLibgen(libro.md5), via: 'LibGen por md5' } } catch (e) { error = (error ? `${error} · ` : '') + `LibGen: ${e.message}` }
+    try { return { url: await enlaceLibgen(libro.md5), fuente: 'libgen' } } catch { /* se informa del primer error */ }
   }
-  throw new Error((error || 'Sin enlace de descarga.') + (conectadoZ() ? '' : ' Inicia sesión en Z-Library (Ajustes → Literatura) para descargar directamente.'))
+  throw error
 }
-
-/** Descarga el archivo del libro (bytes) con la preferencia Tor del repositorio seleccionado. */
-export async function bajarLibro(url, { tor = torPedido() } = {}) {
-  const r = await pedir(url, { binario: true, tiempo: 90000, cabeceras: { Accept: '*/*' }, tor })
-  if (r.status >= 400) throw new Error(`La descarga respondió ${r.status}.`)
-  if (!r.bytes || r.bytes.byteLength < 1000) throw new Error('La descarga no devolvió un archivo.')
-  return r.bytes
-}
-

@@ -1,12 +1,13 @@
 {
   "name": "blackreaven-free-ebooks",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "android": "vite build && npx cap sync android"
+    "android": "vite build && npx cap sync android",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",
