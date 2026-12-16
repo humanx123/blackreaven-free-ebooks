@@ -23,15 +23,16 @@ The original logo and all screenshots remain available in this repository. Selec
 
 ## Download
 
-Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/blackreaven-free-ebooks/releases/latest/download/Blackreaven-for-free-eBooks-1.0.0.apk).
+Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/blackreaven-free-ebooks/releases/latest/download/Blackreaven-for-free-eBooks.apk).
 
 ## Features
 
 - Search Library Genesis and Z-Library.
-- Filter by title, author, format, language, and year.
+- Filter by title, author, format, language, year, and publisher (the publisher filter narrows the results already found, ignoring case and accents).
 - Optional Tor routing through Orbot (per repository on Android; system VPN on iPhone).
 - iPhone web app (PWA) with local IndexedDB library and import from Files.
 - Save downloaded EPUB, PDF, MOBI, FB2, DJVU, AZW3, and other offered formats in private app storage.
+- Share downloaded books with any app (messaging, email, Drive…): one book from the search results or the library, or every book shown in the library at once.
 - Export a file only when you choose to share/save it elsewhere.
 
 This lite edition has no AI, translation, or cloud library features. Repository availability and rights for individual works depend on the source and your location.
