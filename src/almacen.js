@@ -136,4 +136,17 @@ export async function exportarLibro(ficha) {
   descargarWeb(await urlWeb(ficha), ficha)
 }
 
-export const compartirLibro = (ficha) => Libros.compartir({ archivo: ficha.archivo, mime: mime(ficha) })
+// Web: Web Share API with the file (Android Chrome, Safari, Edge). Where it is missing the button is hidden.
+export const puedeCompartir = () => nativo() || (typeof navigator !== 'undefined' && !!navigator.canShare && navigator.canShare({ files: [new File([''], 'a.txt', { type: 'text/plain' })] }))
+async function archivoWeb(ficha) {
+  const bytes = await leerBytes(ficha.id)
+  if (!bytes) throw new Error('E_MISSING')
+  const { nombre, extension } = nombreArchivo(ficha)
+  return new File([bytes], `${nombre}.${extension}`, { type: mime(ficha) })
+}
+async function compartirWeb(fichas) {
+  const files = await Promise.all(fichas.map(archivoWeb))
+  try { await navigator.share({ files, title: fichas.length === 1 ? fichas[0].titulo : 'Blackreaven' }) } catch (e) { if (e?.name !== 'AbortError') throw e }
+}
+export const compartirLibro = (ficha) => (nativo() ? Libros.compartir({ archivo: ficha.archivo, mime: mime(ficha) }) : compartirWeb([ficha]))
+export const compartirLibros = (fichas) => (nativo() ? Libros.compartirVarios({ archivos: fichas.map((f) => f.archivo) }) : compartirWeb(fichas))

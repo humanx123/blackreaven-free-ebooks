@@ -1,5 +1,7 @@
 import React from 'react'
-import { BookOpen, Clock, Download, ExternalLink, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react'
+import { BookOpen, Clock, Download, ExternalLink, RotateCcw, Search, Share2, SlidersHorizontal, X } from 'lucide-react'
+import { puedeCompartir } from '../almacen.js'
+import { editorialesDe, filtrarEditorial } from '../editorial.js'
 import { EXTENSIONES } from '../repo/libros.js'
 import { nativo } from '../repo/red.js'
 import { tamanoTexto } from '../util.js'
@@ -22,10 +24,13 @@ function Portada({ src }) {
 
 /** Botón de guardado con sus estados: guardar → progreso → abrir. */
 function Descarga({ libro, etiqueta, p }) {
-  const { t, guardados, descargas, descargar, cancelar, abrir } = p
+  const { t, guardados, descargas, descargar, cancelar, abrir, compartir } = p
   const d = descargas[libro.id]
   const ficha = guardados.get(libro.id)
-  if (ficha) return <button className="boton guardado" onClick={() => abrir(ficha)}><ExternalLink size={16} />{t('open')} {etiqueta}</button>
+  if (ficha) return <span className="guardado-par">
+    <button className="boton guardado" onClick={() => abrir(ficha)}><ExternalLink size={16} />{t('open')} {etiqueta}</button>
+    {puedeCompartir() && <button className="icono" aria-label={`${t('share')} ${etiqueta || ''}`.trim()} title={t('share')} onClick={() => compartir(ficha)}><Share2 size={17} /></button>}
+  </span>
   if (d?.estado === 'bajando') {
     const pct = d.total > 0 ? Math.round((d.recibido / d.total) * 100) : 0
     return <div className="progreso">
@@ -66,10 +71,12 @@ function Resultado({ libro, p }) {
 
 export default function Buscar(p) {
   const { t, lang, fuentes, fuente, elegirFuente, q, setQ, filtros, setFiltros, busqueda, buscar, recientes, olvidar, mensaje, sinPortadas, ir } = p
-  const { estado, libros, hayMas, pagina, error } = busqueda
+  const { estado, libros: todos, hayMas, pagina, error } = busqueda
+  const [editorial, setEditorial] = React.useState('')
+  const libros = filtrarEditorial(todos, editorial)
   const abierta = fuente === 'gutenberg' || fuente === 'openlibrary'
   const filtro = (k) => (e) => setFiltros({ ...filtros, [k]: e.target.value })
-  const activos = [filtros.modo !== 'todo', filtros.idioma, !abierta && filtros.extension, fuente !== 'gutenberg' && filtros.anio].filter(Boolean).length
+  const activos = [filtros.modo !== 'todo', filtros.idioma, !abierta && filtros.extension, fuente !== 'gutenberg' && filtros.anio, editorial].filter(Boolean).length
   return <section>
     {estado === 'inicio' && <div className="intro"><h1>{t('headline')}</h1><p>{t('intro')}</p></div>}
     <div className="fuentes" role="group" aria-label={t('sources')}>
@@ -87,8 +94,11 @@ export default function Buscar(p) {
         <label>{t('language')}<select value={filtros.idioma} onChange={filtro('idioma')}>{IDIOMAS.map(([id, es, en, zh]) => <option key={id} value={id}>{{ es, en, zh }[lang]}</option>)}</select></label>
         {!abierta && <label>{t('format')}<select value={filtros.extension} onChange={filtro('extension')}>{EXTENSIONES.map((x) => <option key={x} value={x}>{x ? x.toUpperCase() : t('any')}</option>)}</select></label>}
         {fuente !== 'gutenberg' && <label>{t('year')}<input inputMode="numeric" maxLength={4} value={filtros.anio} onChange={(e) => setFiltros({ ...filtros, anio: e.target.value.replace(/\D/g, '') })} placeholder="2020" /></label>}
+        {fuente !== 'gutenberg' && <label>{t('publisher')}<input list="editoriales" autoCapitalize="none" value={editorial} onChange={(e) => setEditorial(e.target.value)} placeholder={t('publisherHint')} />
+          <datalist id="editoriales">{editorialesDe(todos).map((e) => <option key={e} value={e} />)}</datalist></label>}
       </div>
     </details>
+    {editorial && todos.length > 0 && <p className="nota">{t('publisherShown').replace('{n}', libros.length).replace('{total}', todos.length).replace('{ed}', editorial)} <button className="enlace" onClick={() => setEditorial('')}>{t('clear')}</button></p>}
 
     {estado === 'inicio' && <>
       {abierta && <p className="nota">{t('openNote')}</p>}
@@ -98,7 +108,7 @@ export default function Buscar(p) {
     </>}
     {estado === 'buscando' && <div className="lista" aria-busy="true" aria-label={t('searching')}>{[1, 2, 3].map((i) => <div key={i} className="hueco" />)}</div>}
     {estado === 'error' && <div className="vacio" role="alert"><p>{mensaje(error)}</p><button className="boton" onClick={() => buscar()}><RotateCcw size={16} />{t('retry')}</button></div>}
-    {estado === 'lista' && !libros.length && <div className="vacio"><BookOpen /><p>{t('noResults')}</p></div>}
+    {estado === 'lista' && !todos.length && <div className="vacio"><BookOpen /><p>{t('noResults')}</p></div>}
     {libros.length > 0 && sinPortadas && <p className="nota">{t('coversHidden')}</p>}
     <div className="lista">{libros.map((l) => <Resultado key={l.id} libro={l} p={p} />)}</div>
     {libros.length > 0 && hayMas && estado !== 'error' && <button className="boton suave ancho" disabled={estado === 'mas'} onClick={() => buscar({ texto: busqueda.texto, pagina: pagina + 1 })}>{estado === 'mas' ? t('searching') : t('more')}</button>}

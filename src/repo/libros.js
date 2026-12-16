@@ -114,7 +114,7 @@ export async function buscarOpenLibrary(q, { modo = 'todo', idioma = '', anio = 
   if (q.length < 2) throw new ErrorApp('E_SHORT', '2')
   const params = new URLSearchParams({
     q: [q, 'ebook_access:public', idioma && `language:${IDIOMA_OL[idioma]}`, /^\d{4}$/.test(anio) && `publish_year:${anio}`].filter(Boolean).join(' '),
-    fields: 'key,title,author_name,first_publish_year,cover_i,ia,availability,language', limit: '25', page: String(pagina),
+    fields: 'key,title,author_name,first_publish_year,cover_i,ia,availability,language,publisher', limit: '25', page: String(pagina),
   })
   if (modo === 'titulo') { params.set('title', q); params.set('q', params.get('q').slice(q.length + 1)) }
   if (modo === 'autor') { params.set('author', q); params.set('q', params.get('q').slice(q.length + 1)) }
@@ -127,6 +127,7 @@ export async function buscarOpenLibrary(q, { modo = 'todo', idioma = '', anio = 
     return {
       id: `ol-${String(d.key || '').replace(/\W+/g, '-')}`, fuente: 'openlibrary', iaIds: ids.slice(0, 4), titulo: limpio(d.title).slice(0, 500),
       autor: limpio([].concat(d.author_name || []).join('; ')).slice(0, 400), anio: String(d.first_publish_year || ''),
+      editorial: limpio([].concat(d.publisher || [])[0]).slice(0, 200),
       idioma: idioma ? IDIOMA_OL[idioma] : lenguas.length === 1 ? lenguas[0] : '', portada: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '',
       pagina: ids[0] ? `https://archive.org/details/${encodeURIComponent(ids[0])}` : `https://openlibrary.org${d.key}`,
     }

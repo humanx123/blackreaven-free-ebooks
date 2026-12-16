@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Download, ExternalLink, Library, Search, Share2, Trash2, Upload } from 'lucide-react'
 import { nativo } from '../repo/red.js'
+import { puedeCompartir } from '../almacen.js'
 import { ordenarLibros, tamanoTexto } from '../util.js'
 import SinLector from './SinLector.jsx'
 
@@ -25,7 +26,7 @@ function Libro({ l, p }) {
     <div className="acciones">
       <button className="boton" onClick={() => abrir(l)}><ExternalLink size={16} />{t('open')}</button>
       <button className="icono" aria-label={t('saveDownloads')} title={t('saveDownloads')} onClick={() => exportar(l)}><Download size={18} /></button>
-      {nativo() && <button className="icono" aria-label={t('share')} title={t('share')} onClick={() => compartir(l)}><Share2 size={18} /></button>}
+      {puedeCompartir() && <button className="icono" aria-label={t('share')} title={t('share')} onClick={() => compartir(l)}><Share2 size={18} /></button>}
       <button className={`icono peligro ${seguro ? 'seguro' : ''}`} aria-label={seguro ? t('deleteConfirm') : t('delete')} title={t('delete')} onClick={() => (seguro ? borrar(l) : setSeguro(true))}><Trash2 size={18} />{seguro && t('deleteConfirm')}</button>
     </div>
     {sinLector === l.id && <SinLector {...p} />}
@@ -33,7 +34,7 @@ function Libro({ l, p }) {
 }
 
 export default function Biblioteca(p) {
-  const { t, libros, importar, ir } = p
+  const { t, libros, importar, ir, compartirTodos } = p
   const [texto, setTexto] = useState('')
   const [orden, setOrden] = useState('reciente')
   const entrada = useRef(null)
@@ -42,7 +43,10 @@ export default function Biblioteca(p) {
   return <section>
     <div className="titulo">
       <div><h1>{t('library')}</h1><small>{libros.length} {t('files')}{total > 0 && ` · ${tamanoTexto(total)}`}</small></div>
-      <button className="boton suave" onClick={() => entrada.current.click()}><Upload size={16} />{t('importFile')}</button>
+      <div className="acciones-titulo">
+        {libros.length > 1 && puedeCompartir() && <button className="icono" aria-label={t('shareShown')} title={t('shareShown')} onClick={() => compartirTodos(lista)} disabled={!lista.length}><Share2 size={18} /></button>}
+        <button className="boton suave" onClick={() => entrada.current.click()}><Upload size={16} />{t('importFile')}</button>
+      </div>
       <input ref={entrada} type="file" multiple accept={TIPOS} hidden onChange={(e) => { importar([...e.target.files]); e.target.value = '' }} />
     </div>
     {libros.length > 3 && <div className="buscador filtro">

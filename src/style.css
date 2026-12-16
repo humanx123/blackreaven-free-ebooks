@@ -143,3 +143,6 @@ footer span { flex: 0 0 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, ::after { animation: none !important; transition: none !important; }
 }
+
+.acciones-titulo { display: flex; align-items: center; gap: 8px; }
+.guardado-par { display: inline-flex; align-items: center; gap: 6px; }

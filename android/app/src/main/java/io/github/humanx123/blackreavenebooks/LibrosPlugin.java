@@ -278,6 +278,35 @@ public class LibrosPlugin extends Plugin {
     @PluginMethod
     public void compartir(PluginCall call) { launch(call, Intent.ACTION_SEND); }
 
+    /** Several downloaded books in one share (Bluetooth, Quick Share, mail, chat…). */
+    @PluginMethod
+    public void compartirVarios(PluginCall call) {
+        try {
+            com.getcapacitor.JSArray lista = call.getArray("archivos");
+            java.util.ArrayList<Uri> uris = new java.util.ArrayList<>();
+            ClipData clip = null;
+            String autoridad = getContext().getPackageName() + ".fileprovider";
+            File raiz = base().getCanonicalFile();
+            for (int i = 0; lista != null && i < lista.length(); i++) {
+                File file = new File(raiz, lista.getString(i)).getCanonicalFile();
+                if (!file.getPath().startsWith(raiz.getPath() + File.separator) || !file.isFile()) continue;
+                Uri uri = FileProvider.getUriForFile(getContext(), autoridad, file);
+                uris.add(uri);
+                if (clip == null) clip = ClipData.newRawUri(file.getName(), uri); else clip.addItem(new ClipData.Item(uri));
+            }
+            if (uris.isEmpty()) { call.reject("E_MISSING"); return; }
+            Intent intent = new Intent(Intent.ACTION_SEND_MULTIPLE).setType("*/*").putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+            intent.setClipData(clip);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(intent, null);
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getActivity().startActivity(chooser);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("E_OPEN");
+        }
+    }
+
     private void launch(PluginCall call, String action) {
         try {
             File file = stored(call);

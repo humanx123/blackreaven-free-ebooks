@@ -5,7 +5,7 @@ import { registerPlugin } from '@capacitor/core'
 import { buscarGutenberg, buscarLibgen, buscarOpenLibrary, buscarZlib, enlaceLibro, formatosArchive } from './repo/libros.js'
 import { UA, estadoTor, guardarTor, nativo, preferenciasTor, torPara, TorHttp } from './repo/red.js'
 import { guardarPref, leerPref } from './repo/prefs.js'
-import { Libros, abrirLibro, borrarLibro, compartirLibro, exportarLibro, importarArchivo, listarLibros, migrarANativo, registrarDescarga } from './almacen.js'
+import { Libros, abrirLibro, borrarLibro, compartirLibro, compartirLibros, exportarLibro, importarArchivo, listarLibros, migrarANativo, registrarDescarga } from './almacen.js'
 import { nombreArchivo } from './util.js'
 import { STR } from './textos.js'
 import Buscar from './vistas/Buscar.jsx'
@@ -176,13 +176,14 @@ function App() {
   const abrir = conLibro(abrirLibro)
   const exportar = conLibro(exportarLibro, nativo() ? 'savedDownloads' : '')
   const compartir = conLibro(compartirLibro)
+  const compartirTodos = conLibro(compartirLibros)
   const borrar = conLibro(async (f) => { await borrarLibro(f); await recargar() }, 'deleted')
   const importar = async (archivos) => {
     try { for (const a of archivos) await importarArchivo(a); if (archivos.length) setAviso(t('imported')) } catch (e) { setAviso(t('importError')) } finally { recargar() }
   }
 
   const guardados = useMemo(() => new Map(libros.map((l) => [l.id, l])), [libros])
-  const comun = { t, lang, mensaje, abrirEnlace, copiar, setAviso, ir, sinLector, abrir }
+  const comun = { t, lang, mensaje, abrirEnlace, copiar, setAviso, ir, sinLector, abrir, compartir }
   const enMarcha = Object.values(descargas).filter((d) => d?.estado === 'bajando').length
 
   return <div className="app">
@@ -208,7 +209,7 @@ function App() {
     <main>
       {tab === 'buscar' && <Buscar {...comun} {...{ fuentes: FUENTES, fuente, elegirFuente, q, setQ, filtros, setFiltros, busqueda, buscar, recientes, formatos, verFormatos, guardados, descargas, descargar, cancelar, sinPortadas: torPara(fuente) }}
         olvidar={() => { setRecientes([]); guardarPref('recientes', []) }} />}
-      {tab === 'biblioteca' && <Biblioteca {...comun} {...{ libros, exportar, compartir, borrar, importar }} />}
+      {tab === 'biblioteca' && <Biblioteca {...comun} {...{ libros, exportar, compartir, compartirTodos, borrar, importar }} />}
       {tab === 'ajustes' && <Ajustes {...comun} {...{ tor, torPrefs, cambiarTor, abrirOrbot, iosWeb: IOS_WEB, OpenFile }} />}
     </main>
 
