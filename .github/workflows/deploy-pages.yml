@@ -39,6 +39,7 @@ jobs:
           npm run build
           mkdir -p site/app
           cp -R dist/. site/app/
+          sed -i "s/__VERSION__/$(node -p "require('./package.json').version")/g" site/index.html
         env:
           BLACKREAVEN_PAGES_APP: '1'
       - name: Configure Pages
