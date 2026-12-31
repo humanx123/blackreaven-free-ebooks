@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import fonetica from '../windows/fonetica.cjs'
 import kokoro from '../windows/kokoro.cjs'
-import voz from '../windows/voz.cjs'
 
 const { enPalabras, fonemas } = fonetica
 const limpio = (s) => enPalabras(s).replace(/\s+/g, ' ').trim()
@@ -40,23 +39,5 @@ test('una descarga alterada no se instala ni deja restos', async () => {
   assert.deepEqual(await readdir(dir), [])
   assert.deepEqual(await k.voces(), [])
   await assert.rejects(k.hablar({ voz: 'ef_dora', texto: 'Hola' }), /E_KOKORO_MISSING/)
-  await rm(dir, { recursive: true })
-})
-
-test('la configuración de la VM se valida, se guarda y se olvida', async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), 'voz-'))
-  const llave = path.join(dir, 'id')
-  await writeFile(llave, '-----BEGIN OPENSSH PRIVATE KEY-----\n')
-  await writeFile(`${llave}.pub`, 'ssh-ed25519 AAAA')
-  voz.guardarEn(path.join(dir, 'voz.json'))
-  const { configuracion, guardar, olvidar, voces } = voz.metodos
-  assert.equal(await configuracion(), null)
-  assert.deepEqual(await voces(), [])
-  for (const key of [`${llave}.pub`, 'ssh-ed25519 AAAA', path.join(dir, 'nada')]) await assert.rejects(guardar({ host: 'a@b', port: 22, key }), /E_VOICE_KEYFILE/)
-  await assert.rejects(guardar({ host: '-oProxyCommand=x@y', port: 22 }), /E_VOICE_CFG/)
-  await guardar({ host: ' yo@10.0.0.1 ', port: '4444', key: `"${llave}"` })
-  assert.deepEqual(await configuracion(), { host: 'yo@10.0.0.1', port: 4444, key: llave })
-  await olvidar()
-  assert.equal(await configuracion(), null)
   await rm(dir, { recursive: true })
 })

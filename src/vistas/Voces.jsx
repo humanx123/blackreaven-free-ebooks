@@ -1,19 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Download, Volume2 } from 'lucide-react'
 import { Libros } from '../almacen.js'
-import { Kokoro, Voz, decir } from '../voz.js'
+import { Kokoro, decir } from '../voz.js'
 
 const MUESTRA = { e: 'Hola, así sonarán tus libros con esta voz.', a: 'Hello, this is how your books will sound with this voice.' } // Kokoro: cada voz habla un idioma
 
 /** Elige una voz y la oye antes de abrir un libro. */
-function Prueba({ t, voces, motor, setAviso, mensaje, children }) {
+function Prueba({ t, voces, setAviso, mensaje, children }) {
   const [id, setId] = useState(voces[0]?.id)
   const [ocupado, setOcupado] = useState(false)
   const sonido = useRef(null)
   useEffect(() => () => sonido.current?.parar(), [])
   const probar = async () => {
     setOcupado(true)
-    sonido.current = decir(motor === 'kokoro' ? MUESTRA[id[0]] : t('voiceSample'), { voz: { motor, id }, siguientes: [], alSonar() {} })
+    sonido.current = decir(MUESTRA[id[0]], { voz: { motor: 'kokoro', id }, siguientes: [], alSonar() {} })
     try { await sonido.current.fin } catch (e) { setAviso(mensaje(e)) } finally { setOcupado(false) }
   }
   return <>
@@ -25,7 +25,7 @@ function Prueba({ t, voces, motor, setAviso, mensaje, children }) {
   </>
 }
 
-function VocesKokoro({ t, mensaje, setAviso }) {
+export default function Voces({ t, mensaje, setAviso }) {
   const [estado, setEstado] = useState(null)
   const [voces, setVoces] = useState([])
   const [parte, setParte] = useState(0)
@@ -49,47 +49,7 @@ function VocesKokoro({ t, mensaje, setAviso }) {
       <button className="boton suave" onClick={() => Kokoro.cancelar()}>{t('cancelDownload')}</button>
     </> : estado.instalado ? <>
       <p className="estado bien">{t('kokoroReady')}</p>
-      <Prueba {...{ t, voces, setAviso, mensaje }} motor="kokoro"><button className="boton suave" onClick={() => hacer(Kokoro.quitar)}>{t('kokoroRemove')}</button></Prueba>
+      <Prueba {...{ t, voces, setAviso, mensaje }}><button className="boton suave" onClick={() => hacer(Kokoro.quitar)}>{t('kokoroRemove')}</button></Prueba>
     </> : <button className="boton" onClick={() => instalar(estado)}><Download size={16} />{t('kokoroInstall')}</button>}
   </div>
-}
-
-function VocesVM({ t, mensaje, setAviso }) {
-  const [datos, setDatos] = useState({ host: '', port: 22, key: '' })
-  const [guardado, setGuardado] = useState(false)
-  const [ocupado, setOcupado] = useState(false)
-  const [voces, setVoces] = useState(null)
-  const conectar = async () => {
-    setOcupado(true)
-    try { setVoces(await Voz.voces()) } catch (e) { setVoces(null); setAviso(mensaje(e)) } finally { setOcupado(false) }
-  }
-  useEffect(() => { Voz.configuracion().then((c) => { if (c) { setDatos(c); setGuardado(true) } }, () => {}) }, [])
-  const enviar = async (e) => {
-    e.preventDefault()
-    setVoces(null); setOcupado(true)
-    try { await Voz.guardar(datos); setGuardado(true) } catch (err) { setAviso(mensaje(err)); setOcupado(false); return }
-    await conectar()
-  }
-  const olvidar = async () => { await Voz.olvidar(); setDatos({ host: '', port: 22, key: '' }); setGuardado(false); setVoces(null) }
-  const campo = (id, texto, extra) => <label className="campo"><span>{t(texto)}</span><input value={datos[id]} onChange={(e) => setDatos({ ...datos, [id]: e.target.value })} spellCheck={false} autoComplete="off" {...extra} /></label>
-  return <div className="tarjeta">
-    <h2>{t('vmTitle')}</h2>
-    <p>{t('vmIntro')}</p>
-    {guardado && !ocupado && <p className={`estado ${voces ? 'bien' : ''}`} role="status">{voces ? `${t('vmReady')} ${voces.length}` : t('vmSaved')}</p>}
-    <form onSubmit={enviar}>
-      {campo('host', 'vmHost', { required: true, placeholder: 'usuario@192.168.1.50' })}
-      {campo('port', 'vmPort', { required: true, type: 'number', min: 1, max: 65535 })}
-      {campo('key', 'vmKey', { placeholder: '~\\.ssh\\id_ed25519' })}
-      <small>{t('vmHint')}</small>
-      <div className="acciones">
-        <button className="boton" disabled={ocupado}>{t(ocupado ? 'voicesConnecting' : 'connect')}</button>
-        {guardado && <button type="button" className="boton suave" disabled={ocupado} onClick={olvidar}>{t('vmForget')}</button>}
-      </div>
-    </form>
-    {voces?.length > 0 && <Prueba {...{ t, voces, setAviso, mensaje }} motor="servidor" />}
-  </div>
-}
-
-export default function Voces(p) {
-  return <><VocesKokoro {...p} /><VocesVM {...p} /></>
 }

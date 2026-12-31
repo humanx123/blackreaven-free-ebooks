@@ -35,7 +35,7 @@ Windows 10/11 (64-bit): get the [installer](https://github.com/humanx123/blackre
 - iPhone web app (PWA) with local IndexedDB library and import from Files.
 - Save downloaded EPUB, PDF, MOBI, FB2, DJVU, AZW3, and other offered formats in private app storage.
 - Share downloaded books with any app (messaging, email, Drive…): one book from the search results or the library, or every book shown in the library at once.
-- Windows (trial): built-in reader for EPUB, MOBI, AZW3, FB2, PDF with text, TXT and HTML that reads aloud sentence by sentence with Windows voices, offline Kokoro voices (Spanish and English, 360 MB downloaded from Settings) or your own voice server, such as Qwen3-TTS or Kokoro-FastAPI, over SSH. Highlight text, add notes and bookmarks, and download the notebook of each book as TXT.
+- Windows (trial): built-in reader for EPUB, MOBI, AZW3, FB2, PDF with text, TXT and HTML that reads aloud sentence by sentence with Windows voices or offline Kokoro voices (Spanish and English, 360 MB downloaded from Settings). Highlight text, add notes and bookmarks, and download the notebook of each book as TXT.
 - Windows (trial): **Blackreaven** catalogue, a peer-to-peer search over the books that other people running the app choose to share. It is off until you connect, nothing is shared until you select it, and downloads from LibGen or Z-Library cannot be shared. Public Nostr relays only introduce the computers ([Trystero](https://github.com/dmotz/trystero), MIT); searches and files go directly between them over WebRTC, so other people can see your IP address, and Tor is not used.
 - Export a file only when you choose to share/save it elsewhere.
 
