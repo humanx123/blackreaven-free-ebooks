@@ -1,10 +1,11 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { AArrowDown, AArrowUp, ArrowLeft, Bookmark, ChevronLeft, ChevronRight, ExternalLink, Highlighter, NotebookPen, Pause, Play, StickyNote } from 'lucide-react'
-import { Libros } from '../almacen.js'
+import { Libros, leerLibro } from '../almacen.js'
 import { abrirLectura } from '../lectura.js'
 import { enTexto, seleccion, tramos } from '../notas.js'
 import { guardarPref, leerPref } from '../repo/prefs.js'
-import { Kokoro, decir, velocidad } from '../voz.js'
+import { escritorio } from '../repo/red.js'
+import { Kokoro, Voz, decir, velocidad, vocesKokoro, vocesSistema } from '../voz.js'
 import Notas from './Notas.jsx'
 
 const TEMAS = [['oscuro', 'themeDark'], ['negro', 'themeBlack'], ['sepia', 'themeSepia'], ['claro', 'themeLight']]
@@ -17,16 +18,18 @@ const Bloque = memo(function Bloque({ b, activa, notas }) {
   return <Etiqueta>{b.frases.map((f, i) => <React.Fragment key={i}><span data-frase={b.desde + i} className={b.desde + i === activa ? 'activa' : undefined}>{tramos(f, b.desde + i, notas).map(([texto, id], k) => (id ? <mark key={k} data-id={id}>{texto}</mark> : texto))}</span> </React.Fragment>)}</Etiqueta>
 })
 
-/** Voces de Windows, ya cargadas o cuando lleguen; las del idioma del libro van primero. */
-function useVocesWindows(idioma) {
-  const [voces, setVoces] = useState(() => speechSynthesis.getVoices())
+/** Voces del sistema, ya cargadas o cuando lleguen; las del idioma del libro van primero. */
+function useVocesSistema(idioma) {
+  const [voces, setVoces] = useState([])
   useEffect(() => {
-    const mirar = () => setVoces(speechSynthesis.getVoices())
+    const mirar = () => vocesSistema().then(setVoces, () => {})
+    mirar()
+    if (!escritorio) return undefined
     speechSynthesis.addEventListener('voiceschanged', mirar)
     return () => speechSynthesis.removeEventListener('voiceschanged', mirar)
   }, [])
-  const suya = (v) => v.lang.slice(0, 2).toLowerCase() === idioma.slice(0, 2).toLowerCase()
-  return voces.map((v) => ({ motor: 'win', id: v.voiceURI, nombre: v.name, suya: suya(v) })).sort((a, b) => b.suya - a.suya)
+  const suya = (v) => v.idioma.slice(0, 2).toLowerCase() === idioma.slice(0, 2).toLowerCase()
+  return voces.map((v) => ({ motor: 'win', id: v.id, nombre: v.nombre, suya: suya(v) })).sort((a, b) => b.suya - a.suya)
 }
 
 export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
@@ -45,8 +48,8 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
   const turno = useRef(0)
   const salto = useRef(null) // cómo desplazar la página tras cambiar de frase
   const desplazado = useRef(0)
-  const windows = useVocesWindows(libro?.idioma || document.documentElement.lang)
-  const voz = pref.voz?.motor === 'servidor' ? windows[0] : pref.voz || windows[0] // 'servidor': voces por SSH que hubo hasta la 1.4.0
+  const sistema = useVocesSistema(libro?.idioma || document.documentElement.lang)
+  const voz = pref.voz?.motor === 'servidor' ? sistema[0] : pref.voz || sistema[0] // 'servidor': voces por SSH que hubo hasta la 1.4.0
   const cambiar = (p) => setPref((x) => { const n = { ...x, ...p }; guardarPref('lector', n); return n })
 
   const ir = async (cap, donde = 0, l = libro) => {
@@ -69,10 +72,10 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
 
   useEffect(() => {
     let abierto, vivo = true
-    Kokoro.voces().then((l) => setKokoro(l.map((v) => ({ ...v, motor: 'kokoro' }))), () => {})
+    vocesKokoro().then((l) => setKokoro(l.map((v) => ({ ...v, motor: 'kokoro' }))), () => {})
     ;(async () => {
       try {
-        abierto = await abrirLectura(await Libros.leer({ archivo: ficha.archivo }), ficha.extension)
+        abierto = await abrirLectura(await leerLibro(ficha), ficha.extension)
         if (!vivo) { abierto.cerrar(); return }
         if (!abierto.capitulos) throw new Error('E_READ')
         const { cap = 0, frase = 0 } = leerPref(`lector.${ficha.id}`, {})
@@ -80,7 +83,10 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
         await ir(Math.min(cap, abierto.capitulos - 1), frase, abierto)
       } catch (e) { if (vivo) setError({ message: e?.message === 'E_MISSING' ? 'E_MISSING' : 'E_READ' }) }
     })()
-    return () => { vivo = false; turno.current++; abierto?.cerrar() }
+    return () => {
+      vivo = false; turno.current++; abierto?.cerrar()
+      if (!escritorio) { Kokoro.soltar().catch(() => {}); Voz.pantalla({ encendida: false }) }
+    }
   }, [])
 
   useEffect(() => {
@@ -98,7 +104,8 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
 
   // Lectura en voz alta: suena la frase actual y al acabar pasa a la siguiente.
   useEffect(() => { velocidad(pref.vel) }, [pref.vel])
-  const velWindows = voz?.motor === 'win' && pref.vel // speechSynthesis no cambia de velocidad a media frase
+  useEffect(() => { if (!escritorio) Voz.pantalla({ encendida: sonando }) }, [sonando])
+  const velSistema = voz?.motor === 'win' && pref.vel // las voces del sistema no cambian de velocidad a media frase
   useEffect(() => {
     if (!sonando || !vista || !voz) return undefined
     const { frases } = vista.hoja
@@ -110,7 +117,7 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
     const d = decir(texto, { voz, vel: pref.vel, siguientes: frases.slice(vista.frase + 1, vista.frase + 3), alSonar: () => { if (vivo) setGenerando(false) } })
     d.fin.then(seguir, (e) => { if (vivo) { setSonando(false); setError(e) } })
     return () => { vivo = false; setGenerando(false); d.parar() }
-  }, [sonando, vista, clave(voz), velWindows])
+  }, [sonando, vista, clave(voz), velSistema])
 
   const alternar = () => { setError(null); setSonando((s) => !s) }
   useEffect(() => {
@@ -122,7 +129,9 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
       if (e.key === 'ArrowLeft') actual.current.mover(-1)
     }
     addEventListener('keydown', tecla)
-    return () => removeEventListener('keydown', tecla)
+    const atras = window.blackreavenBack // botón Atrás de Android
+    window.blackreavenBack = () => { if (actual.current.bloc) setBloc(null); else cerrar(); return true }
+    return () => { removeEventListener('keydown', tecla); window.blackreavenBack = atras }
   }, [])
 
   // Al leer sin voz, si la frase actual sale de la vista, la primera visible pasa a ser el punto que se guarda y desde donde empieza la voz.
@@ -155,11 +164,13 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
       const r = s && getSelection().getRangeAt(0).getBoundingClientRect()
       setElegido(s && { ...s, x: Math.max(110, Math.min(innerWidth - 110, r.left + r.width / 2)), y: r.top > 120 ? r.top - 50 : Math.min(r.bottom + 8, innerHeight - 120) })
     }
-    const alCambiar = () => { if (getSelection().isCollapsed) setElegido(null) }
+    // Con el dedo no hay pointerup: Android se queda el gesto. Se espera a que la selección deje de moverse.
+    let espera
+    const alCambiar = () => { clearTimeout(espera); if (getSelection().isCollapsed) setElegido(null); else if (!escritorio) espera = setTimeout(mirar, 300) }
     const alSoltar = () => setTimeout(mirar) // al soltar, el navegador aún no ha quitado la selección anterior
     document.addEventListener('selectionchange', alCambiar)
     document.addEventListener('pointerup', alSoltar)
-    return () => { document.removeEventListener('selectionchange', alCambiar); document.removeEventListener('pointerup', alSoltar) }
+    return () => { clearTimeout(espera); document.removeEventListener('selectionchange', alCambiar); document.removeEventListener('pointerup', alSoltar) }
   }, [])
   const guardarNotas = (lista) => { setNotas(lista); if (!guardarPref(`lector.notas.${ficha.id}`, lista)) setError({ message: 'E_SPACE' }) }
   const anotar = (datos, escribir) => {
@@ -190,7 +201,7 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
   const lugarDe = (frase) => indice.findLastIndex((e, k) => e.cap < vista.cap || (e.cap === vista.cap && (vista.hoja.marcas[k] ?? 0) <= frase))
   const punto = vista ? lugarDe(vista.frase) : -1
   const grupos = [
-    ['voicesKokoro', kokoro], ['voicesWindows', windows],
+    ['voicesKokoro', kokoro], ['voicesSystem', sistema],
   ]
   const todas = grupos.flatMap(([, v]) => v)
 
@@ -214,7 +225,7 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
     </header>
 
     <div className="centro">
-    <div className="hoja" ref={cuerpo} tabIndex={-1} onScroll={() => { if (elegido) setElegido(null); alDesplazar() }} onClick={tocar} style={{ fontSize: pref.letra }}>
+    <div className="hoja" ref={cuerpo} tabIndex={-1} onScroll={() => { if (elegido && escritorio) setElegido(null); alDesplazar() }} onClick={tocar} style={{ fontSize: pref.letra }}>
       {vista ? <div lang={libro.idioma}>
         {vista.hoja.bloques.map((b, i) => <Bloque key={`${vista.cap}-${i}`} b={b} activa={vista.frase >= b.desde && vista.frase < b.desde + b.frases.length ? vista.frase : -1} notas={subrayados} />)}
         {!vista.hoja.bloques.length && <p className="nota">{t('noText')}</p>}
@@ -227,7 +238,7 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
     {bloc && vista && <Notas {...{ t, notas }} abierta={bloc} cambiar={(id, nota) => guardarNotas(notas.map((n) => (n.id === id ? { ...n, nota } : n)))} borrar={borrarNota} ir={(n) => { setBloc({ id: n.id }); ir(n.cap, n.desde[0]) }} descargar={descargarNotas} cerrar={() => setBloc(null)} />}
     </div>
 
-    {elegido && <div className="elegido" role="toolbar" style={{ left: elegido.x, top: elegido.y }} onPointerDown={(e) => e.preventDefault()} onPointerUp={(e) => e.stopPropagation()}>
+    {elegido && <div className={`elegido ${escritorio ? '' : 'abajo'}`} role="toolbar" style={escritorio ? { left: elegido.x, top: elegido.y } : undefined} onPointerDown={(e) => e.preventDefault()} onPointerUp={(e) => e.stopPropagation()}>
       <button onClick={() => subrayar(false)}><Highlighter size={16} />{t('highlight')}</button>
       <button onClick={() => subrayar(true)}><StickyNote size={16} />{t('note')}</button>
     </div>}
@@ -243,6 +254,7 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
       <button className="icono" onClick={() => mover(1)} aria-label={t('nextSentence')} title={t('nextSentence')}><ChevronRight size={20} /></button>
       <select value={pref.vel} onChange={(e) => cambiar({ vel: +e.target.value })} aria-label={t('speed')}>{VELOCIDADES.map((v) => <option key={v} value={v}>{v}×</option>)}</select>
       <select className="voz" value={clave(voz)} onChange={(e) => { setError(null); cambiar({ voz: todas.find((v) => clave(v) === e.target.value) }) }} aria-label={t('voice')}>
+        {!todas.length && <option value="">{t('voicesNone')}</option>}
         {voz && !todas.some((v) => clave(v) === clave(voz)) && <option value={clave(voz)}>{voz.nombre} ({t('offline')})</option>}
         {grupos.map(([texto, voces]) => voces.length > 0 && <optgroup key={texto} label={t(texto)}>{voces.map((v) => <option key={clave(v)} value={clave(v)}>{v.nombre}</option>)}</optgroup>)}
       </select>

@@ -7,7 +7,7 @@ import { leerLibro, leerNativo, listarLibros } from './almacen.js'
 import { ordenarLibros, tamanoTexto } from './util.js'
 
 const TOPE = 128 * 1024 * 1024 // shortcut: el libro se arma en memoria; para más tamaño, escribirlo por trozos
-const FORMATOS = new Set(['pdf', 'epub', 'mobi', 'azw3', 'fb2', 'djvu', 'cbz', 'cbr', 'txt']) // sin HTML: el de un desconocido ejecutaría su código en el navegador
+const FORMATOS = new Set(['pdf', 'epub', 'mobi', 'azw', 'azw3', 'fb2', 'djvu', 'cbz', 'cbr', 'txt']) // sin HTML: el de un desconocido ejecutaría su código en el navegador
 const MAX_POR_PERSONA = 30
 const cabe = (l) => FORMATOS.has(l.extension) && l.bytes > 0 && l.bytes <= TOPE
 

@@ -1,4 +1,4 @@
-// Lector de la app de Windows: convierte un libro en capítulos de bloques (título, párrafo o imagen) partidos en frases.
+// Lector de las apps de Windows y Android: convierte un libro en capítulos de bloques (título, párrafo o imagen) partidos en frases.
 // Solo se extraen texto e imágenes incrustadas: el HTML del libro nunca se inserta en la app.
 const FORMATOS = new Set(['epub', 'mobi', 'azw', 'azw3', 'fb2', 'pdf', 'txt', 'html', 'htm'])
 export const seLee = (ficha) => FORMATOS.has(ficha.extension)
@@ -101,8 +101,9 @@ function decodificar(bytes) {
 }
 
 async function abrirPdf(bytes) {
-  const [pdfjs, { default: worker }] = await Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')])
+  const [pdfjs, { default: worker }] = await Promise.all([import('pdfjs-dist/legacy/build/pdf.mjs'), import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url')])
   pdfjs.GlobalWorkerOptions.workerSrc = worker
+  // legacy: el WebView de muchos teléfonos no tiene las funciones de JavaScript que usa la versión normal
   // shortcut: sin cMaps, algunos PDF antiguos en chino o japonés salen sin texto; copiar pdfjs-dist/cmaps si hace falta
   const tarea = pdfjs.getDocument({ data: bytes })
   const pdf = await tarea.promise

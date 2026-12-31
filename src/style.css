@@ -154,7 +154,7 @@ footer span { flex: 0 0 100%; }
 .tarjeta details { width: 100%; }
 .tarjeta summary { cursor: pointer; font-weight: 700; }
 
-/* Lector (Windows) */
+/* Lector */
 .lector { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--fondo); color: var(--texto); }
 .lector.tema-negro { --fondo: #000; --panel: #0c0c10; --panel-2: #17171d; --texto: #d9d6e2; }
 .lector.tema-sepia { color-scheme: light; --fondo: #f4ead5; --panel: #eadfc6; --panel-2: #e2d5b8; --linea: #cbbb98; --texto: #3d3020; --tenue: #6d5c43; --acento: #7a4a1e; --sobre-acento: #fff8ea; --mal: #9c1f2e; }
@@ -167,6 +167,8 @@ footer span { flex: 0 0 100%; }
 .centro { flex: 1; min-height: 0; display: flex; }
 .lector .puesto { background: var(--acento); color: var(--sobre-acento); }
 .elegido { position: fixed; z-index: 3; transform: translateX(-50%); display: flex; border-radius: 10px; overflow: hidden; background: var(--acento); color: var(--sobre-acento); box-shadow: 0 4px 18px #0007; }
+.lector .boton { flex-shrink: 0; white-space: nowrap; }
+.elegido.abajo { left: 50%; bottom: 84px; user-select: none; -webkit-user-select: none; } /* arriba taparía el menú de Android */
 .elegido button { display: flex; align-items: center; gap: 6px; padding: 10px 13px; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .elegido button:hover { filter: brightness(.9); background: var(--acento); }
 .hoja mark { background: #ffd54a66; color: inherit; border-bottom: 2px solid #e0a800; }
@@ -191,4 +193,4 @@ footer span { flex: 0 0 100%; }
 .pasar { display: flex; justify-content: space-between; gap: 10px; margin-top: 2em; }
 .estado-voz { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 7px var(--margen); background: var(--panel-2); color: var(--tenue); font-size: 13.5px; }
 @media (max-width: 720px) { .centro { position: relative; } .notas { position: absolute; inset: 0; width: auto; z-index: 2; } }
-@media (max-width: 560px) { .lector > header { gap: 5px; } .lector footer .boton span { display: none; } .lector header strong { display: none; } .lector select { padding: 0 8px; } }
+@media (max-width: 560px) { .lector > header { flex-wrap: wrap; gap: 5px; } .lector footer .boton span { display: none; } .lector > header strong { order: -1; flex: 1 0 calc(100% - 50px); } .lector > header > .icono:first-child { order: -2; } .lector > header select { flex: 1; min-width: 0; max-width: none; } .lector .voz { flex: 1; min-width: 0; max-width: none; } .lector select { padding: 0 8px; } }

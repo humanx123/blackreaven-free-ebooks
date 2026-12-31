@@ -3,7 +3,7 @@ import { Folder } from 'lucide-react'
 import { olvidarMios } from '../p2p.js'
 import { Carpetas as Plugin } from '../repo/red.js'
 
-/** Carpeta de las copias (en Windows, también de los TXT) y carpeta que se comparte en la red Blackreaven. */
+/** Carpeta de las copias y los cuadernos TXT, y carpeta que se comparte en la red Blackreaven. */
 export default function Carpetas({ t, mensaje, setAviso }) {
   const [rutas, setRutas] = useState(null)
   const hacer = async (accion, cual) => {

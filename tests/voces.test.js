@@ -3,10 +3,9 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import fonetica from '../windows/fonetica.cjs'
+import { enPalabras, fonemas } from '../src/fonetica.js'
 import kokoro from '../windows/kokoro.cjs'
 
-const { enPalabras, fonemas } = fonetica
 const limpio = (s) => enPalabras(s).replace(/\s+/g, ' ').trim()
 
 test('dice en palabras cifras y abreviaturas', () => {

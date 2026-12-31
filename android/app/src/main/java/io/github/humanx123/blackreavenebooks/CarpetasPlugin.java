@@ -41,7 +41,7 @@ import java.util.concurrent.Executors;
 public class CarpetasPlugin extends Plugin {
     static final int MAX_PIECE = 3 * 1024 * 1024;
     private static final int MAX_BOOKS = 5000;
-    private static final Set<String> FORMATS = new HashSet<>(Arrays.asList("pdf", "epub", "mobi", "azw3", "fb2", "djvu", "cbz", "cbr", "txt"));
+    private static final Set<String> FORMATS = new HashSet<>(Arrays.asList("pdf", "epub", "mobi", "azw", "azw3", "fb2", "djvu", "cbz", "cbr", "txt"));
     private final ExecutorService disk = Executors.newSingleThreadExecutor();
     /** Hash of files already read, by location, size and date. */
     private final Map<String, String> hashes = new HashMap<>();
@@ -53,6 +53,18 @@ public class CarpetasPlugin extends Plugin {
         String raw = prefs(c).getString(which, "");
         return raw.isEmpty() ? null : Uri.parse(raw);
     }
+
+    /** Comparable location of a folder; without one, the public folder where copies go by default. */
+    private static String place(Uri tree) {
+        String id = tree == null ? "primary:Download/Blackreaven" : DocumentsContract.getTreeDocumentId(tree).replaceFirst("^raw:/storage/emulated/0/", "primary:").replaceFirst("^downloads$", "primary:Download");
+        return (id.endsWith(":") ? id : id + "/").toLowerCase(Locale.ROOT);
+    }
+
+    /** One folder is the other or is inside it: the notebooks would be shared with everyone. */
+    private static boolean overlap(Uri downloads, Uri shared) {
+        return shared != null && (place(downloads).startsWith(place(shared)) || place(shared).startsWith(place(downloads)));
+    }
+    static boolean notesExposed(Context c) { return overlap(tree(c, "descargas"), tree(c, "compartida")); }
 
     private String label(String which, String fallback) {
         Uri uri = tree(getContext(), which);
@@ -86,6 +98,7 @@ public class CarpetasPlugin extends Plugin {
         boolean shared = "compartida".equals(which);
         // Older Android versions let you pick the whole storage: never share that.
         if (shared && DocumentsContract.getTreeDocumentId(uri).endsWith(":")) { call.reject("E_FOLDER"); return; }
+        if (shared ? overlap(tree(getContext(), "descargas"), uri) : overlap(uri, tree(getContext(), "compartida"))) { call.reject("E_FOLDER"); return; }
         try {
             getContext().getContentResolver().takePersistableUriPermission(uri, shared ? Intent.FLAG_GRANT_READ_URI_PERMISSION : Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             prefs(getContext()).edit().putString(which, uri.toString()).apply();
@@ -101,7 +114,7 @@ public class CarpetasPlugin extends Plugin {
         call.resolve(state());
     }
 
-    private static String hex(byte[] bytes) {
+    static String hex(byte[] bytes) {
         StringBuilder s = new StringBuilder();
         for (byte b : bytes) s.append(String.format(Locale.ROOT, "%02x", b));
         return s.toString();

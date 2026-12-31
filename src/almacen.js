@@ -126,7 +126,7 @@ export async function borrarLibro(ficha) {
 }
 
 const MIME = {
-  pdf: 'application/pdf', epub: 'application/epub+zip', mobi: 'application/x-mobipocket-ebook', azw3: 'application/vnd.amazon.ebook', fb2: 'application/x-fictionbook+xml',
+  pdf: 'application/pdf', epub: 'application/epub+zip', mobi: 'application/x-mobipocket-ebook', azw: 'application/vnd.amazon.ebook', azw3: 'application/vnd.amazon.ebook', fb2: 'application/x-fictionbook+xml',
   djvu: 'image/vnd.djvu', cbz: 'application/vnd.comicbook+zip', cbr: 'application/vnd.comicbook-rar', txt: 'text/plain', html: 'text/html', htm: 'text/html',
 }
 const mime = (f) => MIME[f.extension] || 'application/octet-stream'

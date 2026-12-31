@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
 import { extSegura, nombreArchivo, ordenarLibros, versionMayor } from '../src/util.js'
 import { STR, STR_WINDOWS } from '../src/textos.js'
 
@@ -27,4 +28,12 @@ test('los tres idiomas tienen los mismos textos', () => {
   const claves = Object.keys(STR.en).sort()
   for (const id of ['es', 'zh']) assert.deepEqual(Object.keys(STR[id]).sort(), claves, id)
   for (const id of ['es', 'zh']) assert.deepEqual(Object.keys(STR_WINDOWS[id]), Object.keys(STR_WINDOWS.en), id)
+})
+
+test('todo texto de la interfaz existe también fuera de Windows', () => {
+  const src = new URL('../src/', import.meta.url)
+  for (const f of readdirSync(src, { recursive: true })) {
+    if (!/\.jsx?$/.test(f)) continue
+    for (const [, clave] of readFileSync(new URL(String(f).replace(/\\/g, '/'), src), 'utf8').matchAll(/\bt\('(\w+)'\)/g)) assert.ok(clave in STR.en, `${f}: ${clave}`)
+  }
 })

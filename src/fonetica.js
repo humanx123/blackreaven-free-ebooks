@@ -79,4 +79,4 @@ function fonemas(texto) {
   return salida.replace(/ +/g, ' ').trim()
 }
 
-module.exports = { enPalabras, fonemas }
+export { enPalabras, fonemas }

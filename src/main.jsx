@@ -184,7 +184,7 @@ function App() {
     }
   }
   const abrir = conLibro(abrirLibro)
-  const leer = (ficha) => (escritorio && seLee(ficha) ? () => setLeyendo(ficha) : null)
+  const leer = (ficha) => (nativo() && seLee(ficha) ? () => setLeyendo(ficha) : null)
   const exportar = conLibro(exportarLibro, nativo() ? 'savedDownloads' : '')
   const compartir = conLibro(compartirLibro, escritorio ? 'shareCopied' : '')
   const compartirTodos = conLibro(compartirLibros, escritorio ? 'shareCopied' : '')
@@ -225,7 +225,7 @@ function App() {
       {tab === 'ajustes' && <Ajustes {...comun} {...{ tor, torPrefs, cambiarTor, abrirOrbot, iosWeb: IOS_WEB, OpenFile }} />}
     </main>
 
-    <footer><BookOpen size={14} />{t('localFiles')} · {t('noAI')}<span>Made by xHumanx &amp; AI · Hecho xHumanx &amp; IA</span></footer>
+    <footer><BookOpen size={14} />{t('localFiles')} · {t(nativo() ? 'optionalAI' : 'noAI')}<span>Made by xHumanx &amp; AI · Hecho xHumanx &amp; IA</span></footer>
     {aviso && <div className="aviso" role="status">{aviso}</div>}
   </div>
 }

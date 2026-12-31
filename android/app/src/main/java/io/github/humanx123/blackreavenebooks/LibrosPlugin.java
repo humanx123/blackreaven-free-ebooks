@@ -248,46 +248,57 @@ public class LibrosPlugin extends Plugin {
         });
     }
 
-    /** Copies the book to the chosen folder or, by default, to the public Downloads/Blackreaven folder (Android 10+). */
     @PluginMethod
     public void exportar(PluginCall call) {
         disk.execute(() -> {
-            Uri uri = null;
-            ContentResolver resolver = getContext().getContentResolver();
-            try {
-                File file = stored(call);
-                Uri tree = CarpetasPlugin.tree(getContext(), "descargas");
-                if (tree != null) {
-                    Uri folder = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
-                    Uri copy = DocumentsContract.createDocument(resolver, folder, call.getString("mime", "application/octet-stream"), file.getName());
-                    if (copy == null) throw new Failure("E_SPACE");
-                    try { copy(file, resolver.openOutputStream(copy)); }
-                    catch (Exception e) { DocumentsContract.deleteDocument(resolver, copy); throw e; }
-                    JSObject r = new JSObject();
-                    r.put("nombre", file.getName());
-                    call.resolve(r);
-                    return;
-                }
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) throw new Failure("E_OLD_ANDROID");
-                ContentValues v = new ContentValues();
-                v.put(MediaStore.Downloads.DISPLAY_NAME, file.getName());
-                v.put(MediaStore.Downloads.MIME_TYPE, call.getString("mime", "application/octet-stream"));
-                v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Blackreaven");
-                v.put(MediaStore.Downloads.IS_PENDING, 1);
-                uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-                if (uri == null) throw new Failure("E_SPACE");
-                copy(file, resolver.openOutputStream(uri));
-                ContentValues done = new ContentValues();
-                done.put(MediaStore.Downloads.IS_PENDING, 0);
-                resolver.update(uri, done, null, null);
-                JSObject r = new JSObject();
-                r.put("nombre", file.getName());
-                call.resolve(r);
-            } catch (Exception e) {
-                if (uri != null) resolver.delete(uri, null, null);
-                call.reject(e instanceof Failure ? e.getMessage() : "E_SPACE");
-            }
+            try { call.resolve(publish(stored(call), call.getString("mime", "application/octet-stream"))); }
+            catch (Exception e) { call.reject(e instanceof Failure ? e.getMessage() : "E_SPACE"); }
         });
+    }
+
+    /** Saves the notebook of a book as TXT, next to the copies. */
+    @PluginMethod
+    public void guardarTexto(PluginCall call) {
+        disk.execute(() -> {
+            File file = new File(getContext().getCacheDir(), safeName(call.getString("nombre"), "txt"));
+            try {
+                if (CarpetasPlugin.notesExposed(getContext())) throw new Failure("E_FOLDER");
+                try (OutputStream o = new FileOutputStream(file)) { o.write(("\ufeff" + call.getString("texto", "")).getBytes(StandardCharsets.UTF_8)); }
+                call.resolve(publish(file, "text/plain"));
+            } catch (Exception e) { call.reject(e instanceof Failure ? e.getMessage() : "E_SPACE"); }
+            finally { file.delete(); }
+        });
+    }
+
+    /** Copies a file to the chosen folder or, by default, to the public Downloads/Blackreaven folder (Android 10+). */
+    private JSObject publish(File file, String mime) throws Exception {
+        ContentResolver resolver = getContext().getContentResolver();
+        JSObject r = new JSObject();
+        r.put("nombre", file.getName());
+        Uri tree = CarpetasPlugin.tree(getContext(), "descargas");
+        if (tree != null) {
+            Uri folder = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
+            Uri copy = DocumentsContract.createDocument(resolver, folder, mime, file.getName());
+            if (copy == null) throw new Failure("E_SPACE");
+            try { copy(file, resolver.openOutputStream(copy)); }
+            catch (Exception e) { DocumentsContract.deleteDocument(resolver, copy); throw e; }
+            return r;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) throw new Failure("E_OLD_ANDROID");
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.Downloads.DISPLAY_NAME, file.getName());
+        v.put(MediaStore.Downloads.MIME_TYPE, mime);
+        v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Blackreaven");
+        v.put(MediaStore.Downloads.IS_PENDING, 1);
+        Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+        if (uri == null) throw new Failure("E_SPACE");
+        try {
+            copy(file, resolver.openOutputStream(uri));
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.Downloads.IS_PENDING, 0);
+            resolver.update(uri, done, null, null);
+        } catch (Exception e) { resolver.delete(uri, null, null); throw e; }
+        return r;
     }
 
     private static void copy(File from, OutputStream to) throws IOException {
