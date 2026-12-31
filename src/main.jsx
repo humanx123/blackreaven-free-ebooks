@@ -18,7 +18,7 @@ const Lector = lazy(() => import('./vistas/Lector.jsx'))
 const OpenFile = plugin('OpenFile')
 const IOS_WEB = !nativo() && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
 const TABS = ['buscar', 'biblioteca', 'ajustes']
-const FUENTES = [...(escritorio ? ['blackreaven'] : []), 'gutenberg', 'openlibrary', ...(nativo() ? ['libgen', 'zlib'] : [])]
+const FUENTES = [...(nativo() ? ['blackreaven'] : []), 'gutenberg', 'openlibrary', ...(nativo() ? ['libgen', 'zlib'] : [])]
 const BUSCADORES = { blackreaven: buscarBlackreaven, gutenberg: buscarGutenberg, openlibrary: buscarOpenLibrary, libgen: buscarLibgen, zlib: buscarZlib }
 const parametro = (k) => new URLSearchParams(location.search).get(k)
 
@@ -85,7 +85,7 @@ function App() {
     return () => { clearInterval(reloj); document.removeEventListener('visibilitychange', mirar) }
   }, [torPedido, tab])
 
-  useEffect(() => { if (escritorio) reconectar() }, [])
+  useEffect(() => { if (nativo()) reconectar() }, [])
 
   useEffect(() => {
     if (!aviso) return undefined

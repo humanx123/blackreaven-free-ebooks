@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TorHttpPlugin.class);
         registerPlugin(OpenFilePlugin.class);
         registerPlugin(LibrosPlugin.class);
+        registerPlugin(CarpetasPlugin.class);
         super.onCreate(savedInstanceState);
         // Android 15 dibuja la app bajo las barras del sistema: esta es la franja que queda detrás
         getWindow().getDecorView().setBackgroundColor(android.graphics.Color.parseColor("#101018"));

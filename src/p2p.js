@@ -1,9 +1,9 @@
 // Catálogo «Blackreaven»: busca en lo que comparten otras copias de la app y baja el libro directamente de ellas (WebRTC con Trystero).
 // Sin servidor propio: relays públicos de Nostr presentan a los equipos; ni las búsquedas ni los libros pasan por ellos.
 import { esIdioma } from './repo/libros.js'
-import { escritorio } from './repo/red.js'
+import { Carpetas, nativo } from './repo/red.js'
 import { guardarPref, leerPref } from './repo/prefs.js'
-import { leerLibro, listarLibros } from './almacen.js'
+import { leerLibro, leerNativo, listarLibros } from './almacen.js'
 import { ordenarLibros, tamanoTexto } from './util.js'
 
 const TOPE = 128 * 1024 * 1024 // shortcut: el libro se arma en memoria; para más tamaño, escribirlo por trozos
@@ -55,9 +55,11 @@ export const compartir = (id, si) => guardarPref('red.compartidos', [...comparti
 export const compartirVarios = (nuevos) => guardarPref('red.compartidos', [...new Set([...compartidos(), ...nuevos])])
 /** Lo que hay en la carpeta compartida, salvo las copias de libros que no pueden salir a la red. */
 export async function deCarpeta() {
+  if (!nativo()) return []
   const libros = await listarLibros()
   const excluidos = libros.filter((l) => VETADOS.includes(l.origen) && l.archivo).map((l) => l.archivo)
-  return (await escritorio?.Carpetas.listar({ excluidos }) || []).filter(sePuedeCompartir).map((l) => ({ ...l, deCarpeta: true }))
+  const r = await Carpetas.listar({ excluidos })
+  return (r.libros || r).filter(sePuedeCompartir).map((l) => ({ ...l, deCarpeta: true }))
 }
 let mios = null // { hasta, lista }: cada búsqueda ajena no vuelve a recorrer el disco
 export const olvidarMios = () => { mios = null }
@@ -69,7 +71,7 @@ function misLibros() {
   }
   return mios.lista.then((l) => { const ids = new Set(compartidos()); return l.filter((f) => f.deCarpeta || ids.has(f.id)) })
 }
-const leerMio = (f) => (f.deCarpeta ? escritorio.Carpetas.leer({ archivo: f.archivo }) : leerLibro(f))
+const leerMio = (f) => (f.deCarpeta ? leerNativo(Carpetas, f) : leerLibro(f))
 
 export const reconectar = () => { if (leerPref('red.activa', false)) conectar() }
 

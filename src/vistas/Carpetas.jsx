@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { Folder } from 'lucide-react'
 import { olvidarMios } from '../p2p.js'
-import { escritorio } from '../repo/red.js'
+import { Carpetas as Plugin } from '../repo/red.js'
 
-/** Windows: carpeta de las copias y los TXT, y carpeta que se comparte en la red Blackreaven. */
+/** Carpeta de las copias (en Windows, también de los TXT) y carpeta que se comparte en la red Blackreaven. */
 export default function Carpetas({ t, mensaje, setAviso }) {
   const [rutas, setRutas] = useState(null)
   const hacer = async (accion, cual) => {
-    try { setRutas(await escritorio.Carpetas[accion]({ cual })); olvidarMios() } catch (e) { setAviso(mensaje(e)) }
+    try { setRutas(await Plugin[accion]({ cual })); olvidarMios() } catch (e) { setAviso(mensaje(e)) }
   }
   useEffect(() => { hacer('estado') }, [])
   return <div className="tarjeta">

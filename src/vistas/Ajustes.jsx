@@ -107,7 +107,8 @@ export default function Ajustes(p) {
     <div className="titulo"><h1>{t('settings')}</h1></div>
     {iosWeb ? <TorIos {...p} /> : <Tor {...p} />}
     <CuentaZ {...p} />
-    {escritorio && <Suspense><Carpetas {...p} /><Voces {...p} /></Suspense>}
+    {nativo() && <Suspense><Carpetas {...p} /></Suspense>}
+    {escritorio && <Suspense><Voces {...p} /></Suspense>}
     <Actualizar {...p} />
     <div className="tarjeta">
       <h2>{t('readifyTitle')}</h2>

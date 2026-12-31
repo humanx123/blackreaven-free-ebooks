@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.util.Base64;
 import androidx.core.content.FileProvider;
@@ -238,7 +239,16 @@ public class LibrosPlugin extends Plugin {
         });
     }
 
-    /** Copies the book to the public Downloads/Blackreaven folder (Android 10+). */
+    /** One base64 piece of a library book, from byte `desde`. */
+    @PluginMethod
+    public void leer(PluginCall call) {
+        disk.execute(() -> {
+            try (FileInputStream in = new FileInputStream(stored(call))) { call.resolve(CarpetasPlugin.piece(in, call)); }
+            catch (Exception e) { call.reject("E_MISSING"); }
+        });
+    }
+
+    /** Copies the book to the chosen folder or, by default, to the public Downloads/Blackreaven folder (Android 10+). */
     @PluginMethod
     public void exportar(PluginCall call) {
         disk.execute(() -> {
@@ -246,6 +256,18 @@ public class LibrosPlugin extends Plugin {
             ContentResolver resolver = getContext().getContentResolver();
             try {
                 File file = stored(call);
+                Uri tree = CarpetasPlugin.tree(getContext(), "descargas");
+                if (tree != null) {
+                    Uri folder = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
+                    Uri copy = DocumentsContract.createDocument(resolver, folder, call.getString("mime", "application/octet-stream"), file.getName());
+                    if (copy == null) throw new Failure("E_SPACE");
+                    try { copy(file, resolver.openOutputStream(copy)); }
+                    catch (Exception e) { DocumentsContract.deleteDocument(resolver, copy); throw e; }
+                    JSObject r = new JSObject();
+                    r.put("nombre", file.getName());
+                    call.resolve(r);
+                    return;
+                }
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) throw new Failure("E_OLD_ANDROID");
                 ContentValues v = new ContentValues();
                 v.put(MediaStore.Downloads.DISPLAY_NAME, file.getName());
@@ -254,11 +276,7 @@ public class LibrosPlugin extends Plugin {
                 v.put(MediaStore.Downloads.IS_PENDING, 1);
                 uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                 if (uri == null) throw new Failure("E_SPACE");
-                try (InputStream in = new FileInputStream(file); OutputStream out = resolver.openOutputStream(uri)) {
-                    byte[] chunk = new byte[65536];
-                    int n;
-                    while ((n = in.read(chunk)) > 0) out.write(chunk, 0, n);
-                }
+                copy(file, resolver.openOutputStream(uri));
                 ContentValues done = new ContentValues();
                 done.put(MediaStore.Downloads.IS_PENDING, 0);
                 resolver.update(uri, done, null, null);
@@ -270,6 +288,14 @@ public class LibrosPlugin extends Plugin {
                 call.reject(e instanceof Failure ? e.getMessage() : "E_SPACE");
             }
         });
+    }
+
+    private static void copy(File from, OutputStream to) throws IOException {
+        try (InputStream in = new FileInputStream(from); OutputStream out = to) {
+            byte[] chunk = new byte[65536];
+            int n;
+            while ((n = in.read(chunk)) > 0) out.write(chunk, 0, n);
+        }
     }
 
     @PluginMethod
