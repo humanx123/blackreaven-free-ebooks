@@ -8,6 +8,8 @@ const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 const { promisify } = require('node:util')
 const { comprobarLibro, idSeguro, nombreSeguro, rutaDentro, sePuedeAbrir } = require('./archivos.cjs')
+const kokoro = require('./kokoro.cjs')
+const voz = require('./voz.cjs')
 
 const DIST = app.isPackaged ? path.join(__dirname, 'dist') : path.join(__dirname, '..', 'dist')
 const base = () => path.join(app.getPath('userData'), 'libros')
@@ -82,7 +84,8 @@ async function guardado(archivo) {
   return ruta
 }
 
-async function descargar({ id, url, tor, cabeceras }, parcial, ctl) {
+/** `previo` y `total`: para descargas de varios archivos con un solo progreso. */
+async function descargar({ id, url, tor, cabeceras, previo = 0, total: conjunto }, parcial, ctl) {
   let reloj
   const espera = () => { clearTimeout(reloj); reloj = setTimeout(() => ctl.abort(), 90000) }
   espera()
@@ -97,7 +100,7 @@ async function descargar({ id, url, tor, cabeceras }, parcial, ctl) {
         espera()
         await salida.write(trozo)
         recibido += trozo.length
-        if (Date.now() - avisado > 250) { avisado = Date.now(); ventana?.webContents.send('progreso', { id, recibido, total }) }
+        if (Date.now() - avisado > 250) { avisado = Date.now(); ventana?.webContents.send('progreso', { id, recibido: previo + recibido, total: conjunto || total }) }
       }
     } finally { await salida.close() }
     if (recibido < total) throw new Error('E_NET')
@@ -159,6 +162,7 @@ plugin('Libros', {
     const ruta = await guardado(archivo)
     if (!sePuedeAbrir(ruta) || await shell.openPath(ruta)) throw new Error('NO_COMPATIBLE_READER')
   },
+  leer: async ({ archivo }) => fsp.readFile(await guardado(archivo)),
   /** Copia a Descargas\Blackreaven sin pisar copias anteriores. */
   async exportar({ archivo }) {
     const ruta = await guardado(archivo)
@@ -178,6 +182,11 @@ plugin('OpenFile', {
   abrirEnlace({ url }) { if (!/^https:\/\//i.test(url || '')) throw new Error('E_LINK'); return shell.openExternal(url) },
   abrirBilletera({ uri }) { if (!/^(bitcoin|monero|ethereum):/i.test(uri || '')) throw new Error('E_LINK'); return shell.openExternal(uri) },
 }, 'E_OPEN')
+
+voz.guardarEn(path.join(app.getPath('userData'), 'voz.json'))
+plugin('Voz', voz.metodos, 'E_VOICE')
+plugin('Kokoro', kokoro({ carpeta: () => path.join(app.getPath('userData'), 'kokoro'), descargar }), 'E_KOKORO')
+app.on('will-quit', voz.cerrar)
 
 // ------------------------------------------------------------ ventana
 if (!app.requestSingleInstanceLock()) app.quit()

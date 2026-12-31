@@ -1,4 +1,4 @@
-// Expone a la interfaz los mismos plugins que la app Android (Libros, OpenFile, TorHttp).
+// Expone a la interfaz los mismos plugins que la app Android (Libros, OpenFile, TorHttp) y, solo en Windows, Voz y Kokoro.
 const { contextBridge, ipcRenderer } = require('electron')
 
 const plugin = (nombre, metodos) => Object.fromEntries(metodos.map((m) => [m, async (datos) => {
@@ -9,7 +9,7 @@ const plugin = (nombre, metodos) => Object.fromEntries(metodos.map((m) => [m, as
 
 contextBridge.exposeInMainWorld('escritorio', {
   Libros: {
-    ...plugin('Libros', ['bajar', 'cancelar', 'escribir', 'borrar', 'abrir', 'exportar', 'compartir', 'compartirVarios']),
+    ...plugin('Libros', ['bajar', 'cancelar', 'escribir', 'borrar', 'abrir', 'leer', 'exportar', 'compartir', 'compartirVarios']),
     addListener: async (evento, fn) => {
       const oyente = (_e, datos) => fn(datos)
       ipcRenderer.on(evento, oyente)
@@ -18,4 +18,6 @@ contextBridge.exposeInMainWorld('escritorio', {
   },
   OpenFile: plugin('OpenFile', ['abrirEnlace', 'abrirBilletera']),
   TorHttp: plugin('TorHttp', ['estado', 'iniciar', 'instalar', 'pedir']),
+  Voz: plugin('Voz', ['configuracion', 'guardar', 'olvidar', 'voces', 'hablar']),
+  Kokoro: plugin('Kokoro', ['estado', 'instalar', 'cancelar', 'quitar', 'voces', 'hablar']),
 })

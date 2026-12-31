@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { Bitcoin, Copy, Download, ExternalLink, Shield } from 'lucide-react'
 import { ZLIB_OFICIAL, conectadoZ, cuotaZ, entrarZ, salirZ } from '../repo/libros.js'
 import { escritorio, nativo } from '../repo/red.js'
@@ -6,6 +6,7 @@ import { versionMayor } from '../util.js'
 import { BILLETERAS, ONION_BROWSER_URL, ORBOT_IOS_URL, READIFY_CODE, READIFY_URL, RELEASES_API, USDC_CONTRACT } from '../enlaces.js'
 
 const VERSION = __APP_VERSION__
+const Voces = lazy(() => import('./Voces.jsx'))
 
 function Tor({ t, tor, torPrefs, cambiarTor, abrirOrbot, setAviso }) {
   const estado = tor.listo ? 'orbotReady' : tor.instalado ? 'orbotNotReady' : 'orbotMissing'
@@ -105,6 +106,7 @@ export default function Ajustes(p) {
     <div className="titulo"><h1>{t('settings')}</h1></div>
     {iosWeb ? <TorIos {...p} /> : <Tor {...p} />}
     <CuentaZ {...p} />
+    {escritorio && <Suspense><Voces {...p} /></Suspense>}
     <Actualizar {...p} />
     <div className="tarjeta">
       <h2>{t('readifyTitle')}</h2>

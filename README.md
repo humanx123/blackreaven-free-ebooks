@@ -35,9 +35,10 @@ Windows 10/11 (64-bit): get the [installer](https://github.com/humanx123/blackre
 - iPhone web app (PWA) with local IndexedDB library and import from Files.
 - Save downloaded EPUB, PDF, MOBI, FB2, DJVU, AZW3, and other offered formats in private app storage.
 - Share downloaded books with any app (messaging, email, Drive…): one book from the search results or the library, or every book shown in the library at once.
+- Windows (trial): built-in reader for EPUB, MOBI, AZW3, FB2, PDF with text, TXT and HTML that reads aloud sentence by sentence with Windows voices, offline Kokoro voices (Spanish and English, 360 MB downloaded from Settings) or your own voice server, such as Qwen3-TTS or Kokoro-FastAPI, over SSH.
 - Export a file only when you choose to share/save it elsewhere.
 
-This lite edition has no AI, translation, or cloud library features. Repository availability and rights for individual works depend on the source and your location.
+Apart from the optional Windows voices, this lite edition has no AI, translation, or cloud library features. Repository availability and rights for individual works depend on the source and your location.
 
 In the web app, book search uses the browser-accessible Open Library catalog and open Internet Archive copies; LibGen and Z-Library searches remain in the Android and Windows apps because their sites block browser requests. Archive downloads open in Safari and can then be imported from Files into the local library. On iPhone, Orbot is a separate VPN app and Blackreaven Web cannot activate it or verify its status. See Settings for Orbot and Onion Browser links.
 
@@ -64,7 +65,7 @@ cd android
 
 ### Windows
 
-The Windows app (`windows/`) wraps the same interface with Electron and replaces the Android plugins. The installer is written to `windows/release/`.
+The Windows app (`windows/`) wraps the same interface with Electron and replaces the Android plugins. The installer is written to `windows/release/`. The reader uses [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT) and [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0); offline voices use [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and the [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) model (both Apache-2.0).
 
 ```sh
 npm ci
