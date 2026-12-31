@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { Bitcoin, Copy, Download, ExternalLink, Shield } from 'lucide-react'
 import { ZLIB_OFICIAL, conectadoZ, cuotaZ, entrarZ, salirZ } from '../repo/libros.js'
-import { nativo } from '../repo/red.js'
+import { escritorio, nativo } from '../repo/red.js'
 import { versionMayor } from '../util.js'
 import { BILLETERAS, ONION_BROWSER_URL, ORBOT_IOS_URL, READIFY_CODE, READIFY_URL, RELEASES_API, USDC_CONTRACT } from '../enlaces.js'
 
 const VERSION = __APP_VERSION__
+const Voces = lazy(() => import('./Voces.jsx'))
 
 function Tor({ t, tor, torPrefs, cambiarTor, abrirOrbot, setAviso }) {
   const estado = tor.listo ? 'orbotReady' : tor.instalado ? 'orbotNotReady' : 'orbotMissing'
@@ -68,9 +69,9 @@ function Actualizar({ t, abrirEnlace }) {
       const r = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } })
       if (!r.ok) throw new Error(String(r.status))
       const v = await r.json()
-      const apk = v.assets.find((a) => /\.apk$/i.test(a.name))
-      const nueva = versionMayor(v.tag_name, VERSION) && apk
-      setInfo({ estado: nueva ? 'updateAvailable' : 'updateCurrent', version: v.tag_name, url: nueva && apk.browser_download_url })
+      const instalador = v.assets.find((a) => (escritorio ? /\.exe$/i : /\.apk$/i).test(a.name))
+      const nueva = versionMayor(v.tag_name, VERSION) && instalador
+      setInfo({ estado: nueva ? 'updateAvailable' : 'updateCurrent', version: v.tag_name, url: nueva && instalador.browser_download_url })
     } catch { setInfo({ estado: 'updateError' }) }
   }
   return <div className="tarjeta">
@@ -105,6 +106,7 @@ export default function Ajustes(p) {
     <div className="titulo"><h1>{t('settings')}</h1></div>
     {iosWeb ? <TorIos {...p} /> : <Tor {...p} />}
     <CuentaZ {...p} />
+    {escritorio && <Suspense><Voces {...p} /></Suspense>}
     <Actualizar {...p} />
     <div className="tarjeta">
       <h2>{t('readifyTitle')}</h2>

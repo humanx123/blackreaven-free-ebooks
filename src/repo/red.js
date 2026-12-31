@@ -1,12 +1,16 @@
 // Peticiones de búsqueda a los repositorios. Los libros se descargan con el plugin nativo Libros (archivos.js).
 // - Con Tor activado (solo en la app Android): pasan por Orbot (SOCKS5 127.0.0.1:9050) con el plugin nativo TorHttp.
+// - En la app de Windows: todo pasa por TorHttp (proceso principal de Electron), con o sin Tor.
 // - Sin Tor, en la app: HTTP nativo de Capacitor (sin CORS).
 // - En la web: fetch normal; los sitios sin CORS fallan y se avisa de que es «solo en la app Android».
 import { Capacitor, CapacitorHttp, registerPlugin } from '@capacitor/core'
 import { guardarPref, leerPref } from './prefs.js'
 
-export const TorHttp = registerPlugin('TorHttp')
-export const nativo = () => Capacitor.isNativePlatform()
+/** App de Windows: windows/preload.cjs ofrece los mismos plugins que Android. */
+export const escritorio = globalThis.escritorio
+export const plugin = (nombre) => escritorio?.[nombre] ?? registerPlugin(nombre)
+export const TorHttp = plugin('TorHttp')
+export const nativo = () => !!escritorio || Capacitor.isNativePlatform()
 export const UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
 
 /** Repositorios con preferencia de Tor propia. 'abiertos' = Project Gutenberg, Open Library e Internet Archive. */
@@ -50,8 +54,8 @@ export async function pedir(url, { metodo = 'GET', cabeceras = {}, datos, tiempo
 
   if (nativo()) {
     if (!cab['User-Agent']) cab['User-Agent'] = UA
-    if (tor) {
-      const r = await TorHttp.pedir({ url, metodo, cabeceras: cab, cuerpo, binario: false, tiempo }).catch(() => { throw new ErrorApp('E_TOR', sitio) })
+    if (tor || escritorio) {
+      const r = await TorHttp.pedir({ url, metodo, cabeceras: cab, cuerpo, binario: false, tiempo, tor }).catch(() => { throw new ErrorApp(tor ? 'E_TOR' : 'E_NET', sitio) })
       return { status: r.status, url: r.url, texto: r.data || '' }
     }
     const r = await CapacitorHttp.request({

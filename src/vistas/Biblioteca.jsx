@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Download, ExternalLink, Library, Search, Share2, Trash2, Upload } from 'lucide-react'
+import { BookOpen, Download, ExternalLink, Library, Search, Share2, Trash2, Upload } from 'lucide-react'
 import { nativo } from '../repo/red.js'
 import { puedeCompartir } from '../almacen.js'
 import { ordenarLibros, tamanoTexto } from '../util.js'
@@ -9,7 +9,7 @@ import SinLector from './SinLector.jsx'
 const TIPOS = nativo() ? undefined : '.pdf,.epub,.mobi,.azw3,.fb2,.djvu,.cbz,.cbr,.txt,.html,.htm'
 
 function Libro({ l, p }) {
-  const { t, abrir, exportar, compartir, borrar, sinLector } = p
+  const { t, abrir, leer, exportar, compartir, borrar, sinLector } = p
   const [seguro, setSeguro] = useState(false)
   useEffect(() => {
     if (!seguro) return undefined
@@ -24,7 +24,8 @@ function Libro({ l, p }) {
       <div className="etiquetas"><span>{tamanoTexto(l.tamano)}</span><span>{new Date(l.saved).toLocaleDateString(document.documentElement.lang)}</span></div>
     </div>
     <div className="acciones">
-      <button className="boton" onClick={() => abrir(l)}><ExternalLink size={16} />{t('open')}</button>
+      {leer(l) && <button className="boton" onClick={leer(l)}><BookOpen size={16} />{t('read')}</button>}
+      <button className={`boton ${leer(l) ? 'suave' : ''}`} onClick={() => abrir(l)}><ExternalLink size={16} />{t('open')}</button>
       <button className="icono" aria-label={t('saveDownloads')} title={t('saveDownloads')} onClick={() => exportar(l)}><Download size={18} /></button>
       {puedeCompartir() && <button className="icono" aria-label={t('share')} title={t('share')} onClick={() => compartir(l)}><Share2 size={18} /></button>}
       <button className={`icono peligro ${seguro ? 'seguro' : ''}`} aria-label={seguro ? t('deleteConfirm') : t('delete')} title={t('delete')} onClick={() => (seguro ? borrar(l) : setSeguro(true))}><Trash2 size={18} />{seguro && t('deleteConfirm')}</button>

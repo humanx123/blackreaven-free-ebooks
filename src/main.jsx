@@ -1,19 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BookOpen, Library, Search, Settings, Shield } from 'lucide-react'
-import { registerPlugin } from '@capacitor/core'
 import { buscarGutenberg, buscarLibgen, buscarOpenLibrary, buscarZlib, enlaceLibro, formatosArchive } from './repo/libros.js'
-import { UA, estadoTor, guardarTor, nativo, preferenciasTor, torPara, TorHttp } from './repo/red.js'
+import { UA, escritorio, estadoTor, guardarTor, nativo, plugin, preferenciasTor, torPara, TorHttp } from './repo/red.js'
 import { guardarPref, leerPref } from './repo/prefs.js'
 import { Libros, abrirLibro, borrarLibro, compartirLibro, compartirLibros, exportarLibro, importarArchivo, listarLibros, migrarANativo, registrarDescarga } from './almacen.js'
 import { nombreArchivo } from './util.js'
-import { STR } from './textos.js'
+import { STR, STR_WINDOWS } from './textos.js'
 import Buscar from './vistas/Buscar.jsx'
 import Biblioteca from './vistas/Biblioteca.jsx'
 import Ajustes from './vistas/Ajustes.jsx'
+import { seLee } from './lectura.js'
 import './style.css'
 
-const OpenFile = registerPlugin('OpenFile')
+const Lector = lazy(() => import('./vistas/Lector.jsx'))
+const OpenFile = plugin('OpenFile')
 const IOS_WEB = !nativo() && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
 const TABS = ['buscar', 'biblioteca', 'ajustes']
 const FUENTES = nativo() ? ['gutenberg', 'openlibrary', 'libgen', 'zlib'] : ['gutenberg', 'openlibrary']
@@ -27,7 +28,7 @@ function idiomaInicial() {
 
 function App() {
   const [lang, setLang] = useState(idiomaInicial)
-  const t = useCallback((k) => STR[lang][k] ?? STR.en[k] ?? k, [lang])
+  const t = useCallback((k) => (escritorio && STR_WINDOWS[lang][k]) ?? STR[lang][k] ?? STR.en[k] ?? k, [lang])
   const [tab, setTab] = useState(() => (TABS.includes(parametro('view')) ? parametro('view') : 'buscar'))
   const [aviso, setAviso] = useState('')
 
@@ -42,6 +43,7 @@ function App() {
   const [libros, setLibros] = useState([])
   const [descargas, setDescargas] = useState({})
   const [sinLector, setSinLector] = useState('')
+  const [leyendo, setLeyendo] = useState(null)
 
   const [torPrefs, setTorPrefs] = useState(preferenciasTor)
   const [tor, setTor] = useState({ instalado: false, listo: false })
@@ -50,7 +52,7 @@ function App() {
   const mensaje = useCallback((e) => {
     const [codigo, resto] = String(e?.codigo || e?.message || e).split(':')
     const detalle = e?.detalle || resto
-    const texto = STR.en[codigo] ? t(codigo) : t('E_UNKNOWN')
+    const texto = t(codigo) === codigo ? t('E_UNKNOWN') : t(codigo)
     return detalle ? `${texto} (${detalle})` : texto
   }, [t])
   const recargar = useCallback(async () => setLibros(await listarLibros()), [])
@@ -174,18 +176,20 @@ function App() {
     }
   }
   const abrir = conLibro(abrirLibro)
+  const leer = (ficha) => (escritorio && seLee(ficha) ? () => setLeyendo(ficha) : null)
   const exportar = conLibro(exportarLibro, nativo() ? 'savedDownloads' : '')
-  const compartir = conLibro(compartirLibro)
-  const compartirTodos = conLibro(compartirLibros)
+  const compartir = conLibro(compartirLibro, escritorio ? 'shareCopied' : '')
+  const compartirTodos = conLibro(compartirLibros, escritorio ? 'shareCopied' : '')
   const borrar = conLibro(async (f) => { await borrarLibro(f); await recargar() }, 'deleted')
   const importar = async (archivos) => {
     try { for (const a of archivos) await importarArchivo(a); if (archivos.length) setAviso(t('imported')) } catch (e) { setAviso(t('importError')) } finally { recargar() }
   }
 
   const guardados = useMemo(() => new Map(libros.map((l) => [l.id, l])), [libros])
-  const comun = { t, lang, mensaje, abrirEnlace, copiar, setAviso, ir, sinLector, abrir, compartir }
+  const comun = { t, lang, mensaje, abrirEnlace, copiar, setAviso, ir, sinLector, abrir, leer, compartir }
   const enMarcha = Object.values(descargas).filter((d) => d?.estado === 'bajando').length
 
+  if (leyendo) return <Suspense><Lector key={leyendo.id} ficha={leyendo} t={t} mensaje={mensaje} abrir={abrir} cerrar={() => setLeyendo(null)} /></Suspense>
   return <div className="app">
     <header className="cabecera">
       <img className="marca" src="./blackreaven-raven-logo.png" alt="" />

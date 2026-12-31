@@ -24,11 +24,11 @@ function Portada({ src }) {
 
 /** Botón de guardado con sus estados: guardar → progreso → abrir. */
 function Descarga({ libro, etiqueta, p }) {
-  const { t, guardados, descargas, descargar, cancelar, abrir, compartir } = p
+  const { t, guardados, descargas, descargar, cancelar, abrir, leer, compartir } = p
   const d = descargas[libro.id]
   const ficha = guardados.get(libro.id)
   if (ficha) return <span className="guardado-par">
-    <button className="boton guardado" onClick={() => abrir(ficha)}><ExternalLink size={16} />{t('open')} {etiqueta}</button>
+    <button className="boton guardado" onClick={leer(ficha) || (() => abrir(ficha))}>{leer(ficha) ? <BookOpen size={16} /> : <ExternalLink size={16} />}{t(leer(ficha) ? 'read' : 'open')} {etiqueta}</button>
     {puedeCompartir() && <button className="icono" aria-label={`${t('share')} ${etiqueta || ''}`.trim()} title={t('share')} onClick={() => compartir(ficha)}><Share2 size={17} /></button>}
   </span>
   if (d?.estado === 'bajando') {

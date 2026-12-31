@@ -1,6 +1,6 @@
 ﻿# Blackreaven for free e-Books
 
-A lightweight Android app and iPhone-friendly web app for searching free ebook repositories, downloading supported ebook formats, and keeping books locally on your device. Android supports optional per-repository Tor routing through Orbot. On iPhone, use the web app with Orbot's system VPN or Onion Browser; Safari CORS restrictions can still require external search and file import.
+A lightweight Android and Windows app and iPhone-friendly web app for searching free ebook repositories, downloading supported ebook formats, and keeping books locally on your device. Android supports optional per-repository Tor routing through Orbot. On iPhone, use the web app with Orbot's system VPN or Onion Browser; Safari CORS restrictions can still require external search and file import.
 
 ## Project website
 
@@ -25,19 +25,22 @@ The original logo and all screenshots remain available in this repository. Selec
 
 Get the latest Android APK from [GitHub Releases](https://github.com/humanx123/blackreaven-free-ebooks/releases/latest/download/Blackreaven-for-free-eBooks.apk).
 
+Windows 10/11 (64-bit): get the [installer](https://github.com/humanx123/blackreaven-free-ebooks/releases/latest/download/Blackreaven-for-free-eBooks-Setup.exe). It is not code-signed, so SmartScreen may ask you to choose *More info → Run anyway*.
+
 ## Features
 
 - Search Library Genesis and Z-Library.
 - Filter by title, author, format, language, year, and publisher (the publisher filter narrows the results already found, ignoring case and accents).
-- Optional Tor routing through Orbot (per repository on Android; system VPN on iPhone).
+- Optional Tor routing through Orbot (per repository on Android; system VPN on iPhone). On Windows, each repository can go through Tor Browser (port 9150) or a local `tor` service (port 9050), which must be running.
 - iPhone web app (PWA) with local IndexedDB library and import from Files.
 - Save downloaded EPUB, PDF, MOBI, FB2, DJVU, AZW3, and other offered formats in private app storage.
 - Share downloaded books with any app (messaging, email, Drive…): one book from the search results or the library, or every book shown in the library at once.
+- Windows (trial): built-in reader for EPUB, MOBI, AZW3, FB2, PDF with text, TXT and HTML that reads aloud sentence by sentence with Windows voices, offline Kokoro voices (Spanish and English, 360 MB downloaded from Settings) or your own voice server, such as Qwen3-TTS or Kokoro-FastAPI, over SSH. Highlight text, add notes and bookmarks, and download the notebook of each book as TXT.
 - Export a file only when you choose to share/save it elsewhere.
 
-This lite edition has no AI, translation, or cloud library features. Repository availability and rights for individual works depend on the source and your location.
+Apart from the optional Windows voices, this lite edition has no AI, translation, or cloud library features. Repository availability and rights for individual works depend on the source and your location.
 
-In the web app, book search uses the browser-accessible Open Library catalog and open Internet Archive copies; LibGen and Z-Library searches remain in Android because their sites block browser requests. Archive downloads open in Safari and can then be imported from Files into the local library. On iPhone, Orbot is a separate VPN app and Blackreaven Web cannot activate it or verify its status. See Settings for Orbot and Onion Browser links.
+In the web app, book search uses the browser-accessible Open Library catalog and open Internet Archive copies; LibGen and Z-Library searches remain in the Android and Windows apps because their sites block browser requests. Archive downloads open in Safari and can then be imported from Files into the local library. On iPhone, Orbot is a separate VPN app and Blackreaven Web cannot activate it or verify its status. See Settings for Orbot and Onion Browser links.
 
 ## Donations
 
@@ -59,6 +62,19 @@ npm run android
 cd android
 ./gradlew assembleRelease
 ```
+
+### Windows
+
+The Windows app (`windows/`) wraps the same interface with Electron and replaces the Android plugins. The installer is written to `windows/release/`. The reader uses [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT) and [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0); offline voices use [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and the [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) model (both Apache-2.0).
+
+```sh
+npm ci
+cd windows
+npm ci
+npm run dist
+```
+
+Keep `version` equal in `package.json` and `windows/package.json`, and attach both the APK and the installer to every release: the website links to the latest one.
 
 Release signing properties are read from `PC_KEYSTORE_PROPS` or `~/keys/puente-movil/keystore.properties`. Do not commit signing keys or passwords.
 

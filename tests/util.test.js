@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { extSegura, nombreArchivo, ordenarLibros, versionMayor } from '../src/util.js'
-import { STR } from '../src/textos.js'
+import { STR, STR_WINDOWS } from '../src/textos.js'
 
 test('compara versiones por números', () => {
   assert.equal(versionMayor('1.10.0', '1.9.2'), true)
@@ -26,4 +26,5 @@ test('filtra sin acentos y ordena', () => {
 test('los tres idiomas tienen los mismos textos', () => {
   const claves = Object.keys(STR.en).sort()
   for (const id of ['es', 'zh']) assert.deepEqual(Object.keys(STR[id]).sort(), claves, id)
+  for (const id of ['es', 'zh']) assert.deepEqual(Object.keys(STR_WINDOWS[id]), Object.keys(STR_WINDOWS.en), id)
 })

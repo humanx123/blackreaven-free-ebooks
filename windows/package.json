@@ -1,0 +1,30 @@
+{
+  "name": "blackreaven-windows",
+  "productName": "Blackreaven",
+  "version": "1.4.0",
+  "description": "Blackreaven for free e-Books",
+  "author": "xHumanx",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "npm --prefix .. run build && electron .",
+    "dist": "npm --prefix .. run build && electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "sherpa-onnx-node": "2.0.4"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.humanx123.blackreavenebooks",
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "preload.cjs", "archivos.cjs", "voz.cjs", "kokoro.cjs", "fonetica.cjs", { "from": "../dist", "to": "dist" }],
+    "asarUnpack": ["node_modules/sherpa-onnx-win-x64/**"],
+    "npmRebuild": false,
+    "electronLanguages": ["en-US", "es", "es-419", "zh-CN"],
+    "win": { "icon": "../site/assets/blackreaven-raven-logo-hq.png" },
+    "nsis": { "artifactName": "Blackreaven-for-free-eBooks-Setup.${ext}", "deleteAppDataOnUninstall": false }
+  }
+}
