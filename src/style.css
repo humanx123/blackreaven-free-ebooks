@@ -151,6 +151,9 @@ footer span { flex: 0 0 100%; }
 .acciones-titulo { display: flex; align-items: center; gap: 8px; }
 .guardado-par { display: inline-flex; align-items: center; gap: 6px; }
 
+.tarjeta details { width: 100%; }
+.tarjeta summary { cursor: pointer; font-weight: 700; }
+
 /* Lector (Windows) */
 .lector { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--fondo); color: var(--texto); }
 .lector.tema-negro { --fondo: #000; --panel: #0c0c10; --panel-2: #17171d; --texto: #d9d6e2; }

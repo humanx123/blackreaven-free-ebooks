@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { frasesDe, hojaDe, parrafosPdf, seLee } from '../src/lectura.js'
-import voz from '../windows/voz.cjs'
 
 const el = (localName, ...hijos) => ({ nodeType: 1, localName, getAttribute: (k) => (k === 'src' ? hijos[0] : null), childNodes: hijos.map((h) => (typeof h === 'string' ? { nodeType: 3, data: h } : h)) })
 
@@ -31,9 +30,4 @@ test('une renglones de PDF en párrafos', () => {
 test('solo ofrece leer formatos compatibles', () => {
   assert.equal(seLee({ extension: 'epub' }), true)
   assert.equal(seLee({ extension: 'djvu' }), false)
-})
-
-test('la conexión de voces no admite opciones de ssh', () => {
-  assert.deepEqual(voz.revisarServidor({ host: 'yo@10.0.0.1', port: '4444' }), { host: 'yo@10.0.0.1', puerto: 4444, llave: '' })
-  for (const mala of [{}, { host: '-oProxyCommand=x@y' }, { host: 'a@-b' }, { host: 'a@b c' }, { host: 'a@b', port: 70000 }]) assert.throws(() => voz.revisarServidor(mala), /E_VOICE_CFG/)
 })

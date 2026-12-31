@@ -9,7 +9,6 @@ const { pathToFileURL } = require('node:url')
 const { promisify } = require('node:util')
 const { comprobarLibro, idSeguro, nombreSeguro, rutaDentro, sePuedeAbrir } = require('./archivos.cjs')
 const kokoro = require('./kokoro.cjs')
-const voz = require('./voz.cjs')
 
 const DIST = app.isPackaged ? path.join(__dirname, 'dist') : path.join(__dirname, '..', 'dist')
 const base = () => path.join(app.getPath('userData'), 'libros')
@@ -188,10 +187,7 @@ plugin('OpenFile', {
   abrirBilletera({ uri }) { if (!/^(bitcoin|monero|ethereum):/i.test(uri || '')) throw new Error('E_LINK'); return shell.openExternal(uri) },
 }, 'E_OPEN')
 
-voz.guardarEn(path.join(app.getPath('userData'), 'voz.json'))
-plugin('Voz', voz.metodos, 'E_VOICE')
 plugin('Kokoro', kokoro({ carpeta: () => path.join(app.getPath('userData'), 'kokoro'), descargar }), 'E_KOKORO')
-app.on('will-quit', voz.cerrar)
 
 // ------------------------------------------------------------ ventana
 if (!app.requestSingleInstanceLock()) app.quit()

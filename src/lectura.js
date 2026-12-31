@@ -3,7 +3,7 @@
 const FORMATOS = new Set(['epub', 'mobi', 'azw', 'azw3', 'fb2', 'pdf', 'txt', 'html', 'htm'])
 export const seLee = (ficha) => FORMATOS.has(ficha.extension)
 
-const MAX_FRASE = 320 // una voz clonada tarda lo que mide la frase: las muy largas se parten
+const MAX_FRASE = 320 // la voz tarda lo que mide la frase: las muy largas se parten
 const ABREVIATURA = /(?:^|[\s(«"“¿¡—-])(?:\p{Lu}|[DS]ra?|Srta|[Uu]ds?|Mrs?|Ms|St|Prof|Lic|Ing|[Pp]ágs?|[Nn]úm|[Vv]ol|[Cc]ap|[Ff]ig|pp?|vs)\.\s*$/u
 
 export function frasesDe(texto, idioma = 'es') {

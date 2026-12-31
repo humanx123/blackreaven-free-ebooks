@@ -1,7 +1,6 @@
-// Lectura en voz alta: voces de Windows (speechSynthesis), Kokoro en este equipo (windows/kokoro.cjs) o un servidor propio (windows/voz.cjs).
+// Lectura en voz alta: voces de Windows (speechSynthesis) o Kokoro en este equipo (windows/kokoro.cjs).
 import { plugin } from './repo/red.js'
 
-export const Voz = plugin('Voz')
 export const Kokoro = plugin('Kokoro')
 const audio = new Audio()
 const listas = new Map() // frase → promesa de audio, para pedir las siguientes por adelantado
@@ -9,9 +8,9 @@ const listas = new Map() // frase → promesa de audio, para pedir las siguiente
 export function velocidad(v) { audio.defaultPlaybackRate = v; audio.playbackRate = v }
 
 function generar(voz, texto) {
-  const clave = `${voz.motor}:${voz.id}\n${texto}`
+  const clave = `${voz.id}\n${texto}`
   if (!listas.has(clave)) {
-    const p = (voz.motor === 'kokoro' ? Kokoro : Voz).hablar({ voz: voz.id, texto })
+    const p = Kokoro.hablar({ voz: voz.id, texto })
     p.catch(() => listas.delete(clave))
     listas.set(clave, p)
     if (listas.size > 12) listas.delete(listas.keys().next().value)
@@ -37,9 +36,9 @@ function conAudio(texto, { voz, siguientes, alSonar }) {
     for (const s of siguientes) generar(voz, s).catch(() => {})
     const bytes = await pedido
     if (!vivo) return
-    const url = URL.createObjectURL(new Blob([bytes], { type: voz.motor === 'kokoro' ? 'audio/wav' : 'audio/mpeg' }))
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
     try {
-      const acabo = new Promise((ok, mal) => { audio.onended = ok; audio.onerror = () => mal(new Error('E_VOICE')) })
+      const acabo = new Promise((ok, mal) => { audio.onended = ok; audio.onerror = () => mal(new Error('E_KOKORO')) })
       audio.src = url
       await audio.play()
       alSonar()
@@ -49,5 +48,5 @@ function conAudio(texto, { voz, siguientes, alSonar }) {
   return { fin, parar: () => { vivo = false; audio.pause(); audio.onended?.() } }
 }
 
-/** → { fin: promesa, parar() }. `voz` = { motor: 'win' | 'kokoro' | 'servidor', id }. */
+/** → { fin: promesa, parar() }. `voz` = { motor: 'win' | 'kokoro', id }. */
 export const decir = (texto, opciones) => (opciones.voz.motor === 'win' ? conWindows : conAudio)(texto, opciones)

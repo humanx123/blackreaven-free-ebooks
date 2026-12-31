@@ -5,10 +5,11 @@ import { editorialesDe, filtrarEditorial } from '../editorial.js'
 import { EXTENSIONES } from '../repo/libros.js'
 import { nativo } from '../repo/red.js'
 import { tamanoTexto } from '../util.js'
+import Red from './Red.jsx'
 import SinLector from './SinLector.jsx'
 
 const IDIOMAS = [['', 'Cualquiera', 'Any', '不限'], ['es', 'Español', 'Spanish', '西班牙语'], ['en', 'Inglés', 'English', '英语'], ['pt', 'Portugués', 'Portuguese', '葡萄牙语'], ['fr', 'Francés', 'French', '法语'], ['de', 'Alemán', 'German', '德语'], ['it', 'Italiano', 'Italian', '意大利语'], ['ru', 'Ruso', 'Russian', '俄语'], ['zh', 'Chino', 'Chinese', '中文'], ['ca', 'Catalán', 'Catalan', '加泰罗尼亚语']]
-const NOMBRE_FUENTE = { gutenberg: 'sourceGutenberg', openlibrary: 'sourceOpenLibrary', libgen: 'sourceLibgen', zlib: 'sourceZlib' }
+const NOMBRE_FUENTE = { blackreaven: 'sourceBlackreaven', gutenberg: 'sourceGutenberg', openlibrary: 'sourceOpenLibrary', libgen: 'sourceLibgen', zlib: 'sourceZlib' }
 
 /** Identificador estable de un formato concreto de una obra (un libro puede tener EPUB, PDF…). */
 function idOpcion(libro, o) {
@@ -73,6 +74,7 @@ export default function Buscar(p) {
   const { t, lang, fuentes, fuente, elegirFuente, q, setQ, filtros, setFiltros, busqueda, buscar, recientes, olvidar, mensaje, sinPortadas, ir } = p
   const { estado, libros: todos, hayMas, pagina, error } = busqueda
   const [editorial, setEditorial] = React.useState('')
+  const red = fuente === 'blackreaven'
   const libros = filtrarEditorial(todos, editorial)
   const abierta = fuente === 'gutenberg' || fuente === 'openlibrary'
   const filtro = (k) => (e) => setFiltros({ ...filtros, [k]: e.target.value })
@@ -82,6 +84,7 @@ export default function Buscar(p) {
     <div className="fuentes" role="group" aria-label={t('sources')}>
       {fuentes.map((id) => <button key={id} className={fuente === id ? 'activa' : ''} aria-pressed={fuente === id} onClick={() => elegirFuente(id)}>{t(NOMBRE_FUENTE[id])}</button>)}
     </div>
+    {red && <Red t={t} mensaje={mensaje} libros={p.libros} />}
     <form className="buscador" onSubmit={(e) => { e.preventDefault(); buscar() }}>
       <Search size={19} />
       <input type="search" enterKeyHint="search" autoCapitalize="none" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('placeholder')} aria-label={t('placeholder')} />

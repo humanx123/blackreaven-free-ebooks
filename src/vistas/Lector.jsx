@@ -1,10 +1,10 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { AArrowDown, AArrowUp, ArrowLeft, Bookmark, ChevronLeft, ChevronRight, ExternalLink, Highlighter, NotebookPen, Pause, Play, StickyNote } from 'lucide-react'
 import { Libros } from '../almacen.js'
 import { abrirLectura } from '../lectura.js'
 import { enTexto, seleccion, tramos } from '../notas.js'
 import { guardarPref, leerPref } from '../repo/prefs.js'
-import { Kokoro, Voz, decir, velocidad } from '../voz.js'
+import { Kokoro, decir, velocidad } from '../voz.js'
 import Notas from './Notas.jsx'
 
 const TEMAS = [['oscuro', 'themeDark'], ['negro', 'themeBlack'], ['sepia', 'themeSepia'], ['claro', 'themeLight']]
@@ -35,7 +35,6 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
   const [error, setError] = useState(null)
   const [sonando, setSonando] = useState(false)
   const [generando, setGenerando] = useState(false)
-  const [clones, setClones] = useState({ estado: 'conectando', lista: [] })
   const [pref, setPref] = useState(() => ({ tema: 'oscuro', letra: 19, vel: 1, voz: null, ...leerPref('lector', {}) }))
   const [kokoro, setKokoro] = useState([])
   const [notas, setNotas] = useState(() => leerPref(`lector.notas.${ficha.id}`, []))
@@ -47,7 +46,7 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
   const salto = useRef(null) // cómo desplazar la página tras cambiar de frase
   const desplazado = useRef(0)
   const windows = useVocesWindows(libro?.idioma || document.documentElement.lang)
-  const voz = pref.voz || windows[0]
+  const voz = pref.voz?.motor === 'servidor' ? windows[0] : pref.voz || windows[0] // 'servidor': voces por SSH que hubo hasta la 1.4.0
   const cambiar = (p) => setPref((x) => { const n = { ...x, ...p }; guardarPref('lector', n); return n })
 
   const ir = async (cap, donde = 0, l = libro) => {
@@ -68,14 +67,8 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
   const actual = useRef({})
   actual.current = { mover, sonando, vista, bloc }
 
-  const buscarClones = useCallback(() => {
-    setClones((c) => ({ ...c, estado: 'conectando' }))
-    Voz.voces().then((lista) => setClones({ estado: 'listo', lista: lista.map((v) => ({ ...v, motor: 'servidor' })) }), (e) => setClones({ estado: 'error', lista: [], error: e }))
-  }, [])
-
   useEffect(() => {
     let abierto, vivo = true
-    buscarClones()
     Kokoro.voces().then((l) => setKokoro(l.map((v) => ({ ...v, motor: 'kokoro' }))), () => {})
     ;(async () => {
       try {
@@ -197,7 +190,7 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
   const lugarDe = (frase) => indice.findLastIndex((e, k) => e.cap < vista.cap || (e.cap === vista.cap && (vista.hoja.marcas[k] ?? 0) <= frase))
   const punto = vista ? lugarDe(vista.frase) : -1
   const grupos = [
-    ['voicesCloned', clones.lista.filter((v) => v.clon)], ['voicesServer', clones.lista.filter((v) => !v.clon)], ['voicesKokoro', kokoro], ['voicesWindows', windows],
+    ['voicesKokoro', kokoro], ['voicesWindows', windows],
   ]
   const todas = grupos.flatMap(([, v]) => v)
 
@@ -239,10 +232,9 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
       <button onClick={() => subrayar(true)}><StickyNote size={16} />{t('note')}</button>
     </div>}
 
-    {(error || aviso || generando || clones.estado !== 'listo') && <div className="estado-voz" role="status">
-      {error ? <span className="fallo">{mensaje(error)}</span> : aviso ? aviso : generando ? t('voiceMaking') : clones.estado === 'error' ? mensaje(clones.error) : t('voicesConnecting')}
+    {(error || aviso || generando) && <div className="estado-voz" role="status">
+      {error ? <span className="fallo">{mensaje(error)}</span> : aviso || t('voiceMaking')}
       {!vista && error && <button className="boton suave" onClick={() => { cerrar(); abrir(ficha) }}><ExternalLink size={16} />{t('open')}</button>}
-      {vista && !aviso && !generando && clones.estado === 'error' && <button className="boton suave" onClick={() => { setError(null); buscarClones() }}>{t('voicesRetry')}</button>}
     </div>}
 
     {vista && <footer>
