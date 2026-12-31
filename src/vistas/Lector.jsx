@@ -1,18 +1,20 @@
-import React, { memo, useCallback, useEffect, useRef, useState } from 'react'
-import { AArrowDown, AArrowUp, ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Pause, Play } from 'lucide-react'
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AArrowDown, AArrowUp, ArrowLeft, Bookmark, ChevronLeft, ChevronRight, ExternalLink, Highlighter, NotebookPen, Pause, Play, StickyNote } from 'lucide-react'
 import { Libros } from '../almacen.js'
 import { abrirLectura } from '../lectura.js'
+import { enTexto, seleccion, tramos } from '../notas.js'
 import { guardarPref, leerPref } from '../repo/prefs.js'
 import { Kokoro, Voz, decir, velocidad } from '../voz.js'
+import Notas from './Notas.jsx'
 
 const TEMAS = [['oscuro', 'themeDark'], ['negro', 'themeBlack'], ['sepia', 'themeSepia'], ['claro', 'themeLight']]
 const VELOCIDADES = [0.7, 0.85, 1, 1.15, 1.3, 1.5, 1.75, 2]
 const clave = (v) => (v ? `${v.motor}:${v.id}` : '')
 
-const Bloque = memo(function Bloque({ b, activa }) {
+const Bloque = memo(function Bloque({ b, activa, notas }) {
   if (b.tipo === 'img') return <img src={b.src} alt={b.alt} />
   const Etiqueta = b.tipo === 'h' ? 'h2' : 'p'
-  return <Etiqueta>{b.frases.map((f, i) => <React.Fragment key={i}><span data-frase={b.desde + i} className={b.desde + i === activa ? 'activa' : undefined}>{f}</span> </React.Fragment>)}</Etiqueta>
+  return <Etiqueta>{b.frases.map((f, i) => <React.Fragment key={i}><span data-frase={b.desde + i} className={b.desde + i === activa ? 'activa' : undefined}>{tramos(f, b.desde + i, notas).map(([texto, id], k) => (id ? <mark key={k} data-id={id}>{texto}</mark> : texto))}</span> </React.Fragment>)}</Etiqueta>
 })
 
 /** Voces de Windows, ya cargadas o cuando lleguen; las del idioma del libro van primero. */
@@ -36,6 +38,10 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
   const [clones, setClones] = useState({ estado: 'conectando', lista: [] })
   const [pref, setPref] = useState(() => ({ tema: 'oscuro', letra: 19, vel: 1, voz: null, ...leerPref('lector', {}) }))
   const [kokoro, setKokoro] = useState([])
+  const [notas, setNotas] = useState(() => leerPref(`lector.notas.${ficha.id}`, []))
+  const [bloc, setBloc] = useState(null) // null = cerrado; { id, escribir } = nota señalada
+  const [elegido, setElegido] = useState(null) // texto seleccionado y dónde poner sus botones
+  const [aviso, setAviso] = useState('')
   const cuerpo = useRef(null)
   const turno = useRef(0)
   const salto = useRef(null) // cómo desplazar la página tras cambiar de frase
@@ -60,7 +66,7 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
     else setSonando(false)
   }
   const actual = useRef({})
-  actual.current = { mover, sonando, vista }
+  actual.current = { mover, sonando, vista, bloc }
 
   const buscarClones = useCallback(() => {
     setClones((c) => ({ ...c, estado: 'conectando' }))
@@ -116,8 +122,8 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
   const alternar = () => { setError(null); setSonando((s) => !s) }
   useEffect(() => {
     const tecla = (e) => {
-      if (e.key === 'Escape') { cerrar(); return }
-      if (!actual.current.vista || /^(SELECT|INPUT|BUTTON)$/.test(e.target.tagName)) return
+      if (e.key === 'Escape') { if (actual.current.bloc) setBloc(null); else cerrar(); return }
+      if (!actual.current.vista || /^(SELECT|INPUT|BUTTON|TEXTAREA)$/.test(e.target.tagName)) return
       if (e.key === ' ') { e.preventDefault(); alternar() }
       if (e.key === 'ArrowRight') actual.current.mover(1)
       if (e.key === 'ArrowLeft') actual.current.mover(-1)
@@ -126,7 +132,7 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
     return () => removeEventListener('keydown', tecla)
   }, [])
 
-  // Al leer sin voz, la primera frase a la vista es el punto que se guarda y desde donde empieza la voz.
+  // Al leer sin voz, si la frase actual sale de la vista, la primera visible pasa a ser el punto que se guarda y desde donde empieza la voz.
   const reloj = useRef(0)
   const alDesplazar = () => {
     clearTimeout(reloj.current)
@@ -134,19 +140,62 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
     reloj.current = setTimeout(() => {
       const { vista: v, sonando: s } = actual.current
       if (s || !v || !cuerpo.current) return
-      const arriba = cuerpo.current.getBoundingClientRect().top
+      const { top: arriba, bottom: abajo } = cuerpo.current.getBoundingClientRect()
+      const ya = cuerpo.current.querySelector(`[data-frase="${v.frase}"]`)?.getBoundingClientRect()
+      if (ya && ya.top >= arriba && ya.top < abajo) return // sigue a la vista: p. ej. al abrir el bloc o cambiar la letra
       const el = [...cuerpo.current.querySelectorAll('[data-frase]')].find((x) => x.getBoundingClientRect().top >= arriba)
       if (el && +el.dataset.frase !== v.frase) setVista({ ...v, frase: +el.dataset.frase })
     }, 250)
   }
   const tocar = (e) => {
-    const f = e.target.dataset?.frase
-    if (f && !String(getSelection())) setVista({ ...vista, frase: +f })
+    if (String(getSelection())) return
+    const f = e.target.closest('[data-frase]')?.dataset.frase
+    if (f) setVista({ ...vista, frase: +f })
+    const { id } = e.target.dataset
+    if (id) setBloc({ id })
   }
 
+  // Subrayados, notas y marcadores.
+  useEffect(() => {
+    const mirar = () => {
+      const s = seleccion(cuerpo.current)
+      const r = s && getSelection().getRangeAt(0).getBoundingClientRect()
+      setElegido(s && { ...s, x: Math.max(110, Math.min(innerWidth - 110, r.left + r.width / 2)), y: r.top > 120 ? r.top - 50 : Math.min(r.bottom + 8, innerHeight - 120) })
+    }
+    const alCambiar = () => { if (getSelection().isCollapsed) setElegido(null) }
+    const alSoltar = () => setTimeout(mirar) // al soltar, el navegador aún no ha quitado la selección anterior
+    document.addEventListener('selectionchange', alCambiar)
+    document.addEventListener('pointerup', alSoltar)
+    return () => { document.removeEventListener('selectionchange', alCambiar); document.removeEventListener('pointerup', alSoltar) }
+  }, [])
+  const guardarNotas = (lista) => { setNotas(lista); if (!guardarPref(`lector.notas.${ficha.id}`, lista)) setError({ message: 'E_SPACE' }) }
+  const anotar = (datos, escribir) => {
+    const n = { id: crypto.randomUUID(), cap: vista.cap, lugar: indice[lugarDe(datos.desde[0])]?.titulo.trim() || `${t(libro.paginas ? 'page' : 'section')} ${vista.cap + 1}`, nota: '', ...datos }
+    guardarNotas([...notas, n])
+    setBloc((b) => (b || escribir ? { id: n.id, escribir } : b))
+  }
+  const subrayar = (escribir) => {
+    const { desde, hasta, texto } = elegido
+    anotar({ tipo: 'sub', desde, hasta, texto }, escribir)
+    getSelection().removeAllRanges()
+  }
+  const marcador = vista && notas.find((n) => n.tipo === 'marca' && n.cap === vista.cap && n.desde[0] === vista.frase)
+  const marcar = () => {
+    if (marcador) { borrarNota(marcador.id); return }
+    const frase = Math.max(0, vista.frase)
+    anotar({ tipo: 'marca', desde: [frase, 0], hasta: [frase, 0], texto: vista.hoja.frases[frase] || '…' })
+  }
+  const borrarNota = (id) => guardarNotas(notas.filter((n) => n.id !== id))
+  const descargarNotas = async () => {
+    try { const { nombre } = await Libros.guardarTexto({ nombre: `${ficha.titulo} - ${t('notebook')}`, texto: enTexto(ficha, notas, t) }); setAviso(`${t('savedDownloads')}: ${nombre}`) } catch (e) { setError(e) }
+  }
+  useEffect(() => { const id = aviso && setTimeout(() => setAviso(''), 6000); return () => clearTimeout(id) }, [aviso])
+  // Escribir en una nota no cambia los subrayados: así no se vuelve a pintar el capítulo con cada tecla.
+  const subrayados = useMemo(() => notas.filter((n) => n.cap === vista?.cap), [notas.map((n) => n.id).join(), vista?.cap])
+
   const indice = libro?.indice || []
-  let punto = -1
-  if (vista) indice.forEach((e, k) => { if (e.cap < vista.cap || (e.cap === vista.cap && (vista.hoja.marcas[k] ?? 0) <= vista.frase)) punto = k })
+  const lugarDe = (frase) => indice.findLastIndex((e, k) => e.cap < vista.cap || (e.cap === vista.cap && (vista.hoja.marcas[k] ?? 0) <= frase))
+  const punto = vista ? lugarDe(vista.frase) : -1
   const grupos = [
     ['voicesCloned', clones.lista.filter((v) => v.clon)], ['voicesServer', clones.lista.filter((v) => !v.clon)], ['voicesKokoro', kokoro], ['voicesWindows', windows],
   ]
@@ -167,11 +216,14 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
       <select value={pref.tema} onChange={(e) => cambiar({ tema: e.target.value })} aria-label={t('theme')}>{TEMAS.map(([id, texto]) => <option key={id} value={id}>{t(texto)}</option>)}</select>
       <button className="icono" onClick={() => cambiar({ letra: Math.max(14, pref.letra - 2) })} aria-label={t('textSmaller')} title={t('textSmaller')}><AArrowDown size={18} /></button>
       <button className="icono" onClick={() => cambiar({ letra: Math.min(34, pref.letra + 2) })} aria-label={t('textLarger')} title={t('textLarger')}><AArrowUp size={18} /></button>
+      {vista && <button className={`icono ${marcador ? 'puesto' : ''}`} onClick={marcar} aria-pressed={!!marcador} aria-label={t('bookmark')} title={t('bookmark')}><Bookmark size={18} /></button>}
+      {vista && <button className={`icono ${bloc ? 'puesto' : ''}`} onClick={() => setBloc(bloc ? null : {})} aria-pressed={!!bloc} aria-label={t('notebook')} title={t('notebook')}><NotebookPen size={18} /></button>}
     </header>
 
-    <div className="hoja" ref={cuerpo} tabIndex={-1} onScroll={alDesplazar} onClick={tocar} style={{ fontSize: pref.letra }}>
+    <div className="centro">
+    <div className="hoja" ref={cuerpo} tabIndex={-1} onScroll={() => { if (elegido) setElegido(null); alDesplazar() }} onClick={tocar} style={{ fontSize: pref.letra }}>
       {vista ? <div lang={libro.idioma}>
-        {vista.hoja.bloques.map((b, i) => <Bloque key={`${vista.cap}-${i}`} b={b} activa={vista.frase >= b.desde && vista.frase < b.desde + b.frases.length ? vista.frase : -1} />)}
+        {vista.hoja.bloques.map((b, i) => <Bloque key={`${vista.cap}-${i}`} b={b} activa={vista.frase >= b.desde && vista.frase < b.desde + b.frases.length ? vista.frase : -1} notas={subrayados} />)}
         {!vista.hoja.bloques.length && <p className="nota">{t('noText')}</p>}
         <div className="pasar">
           {vista.cap > 0 && <button className="boton suave" onClick={() => ir(vista.cap - 1)}><ChevronLeft size={16} />{t(libro.paginas ? 'page' : 'section')} {vista.cap}</button>}
@@ -179,11 +231,18 @@ export default function Lector({ ficha, t, mensaje, abrir, cerrar }) {
         </div>
       </div> : !error && <p className="nota">{t('opening')}</p>}
     </div>
+    {bloc && vista && <Notas {...{ t, notas }} abierta={bloc} cambiar={(id, nota) => guardarNotas(notas.map((n) => (n.id === id ? { ...n, nota } : n)))} borrar={borrarNota} ir={(n) => { setBloc({ id: n.id }); ir(n.cap, n.desde[0]) }} descargar={descargarNotas} cerrar={() => setBloc(null)} />}
+    </div>
 
-    {(error || generando || clones.estado !== 'listo') && <div className="estado-voz" role="status">
-      {error ? <span className="fallo">{mensaje(error)}</span> : generando ? t('voiceMaking') : clones.estado === 'error' ? mensaje(clones.error) : t('voicesConnecting')}
+    {elegido && <div className="elegido" role="toolbar" style={{ left: elegido.x, top: elegido.y }} onPointerDown={(e) => e.preventDefault()} onPointerUp={(e) => e.stopPropagation()}>
+      <button onClick={() => subrayar(false)}><Highlighter size={16} />{t('highlight')}</button>
+      <button onClick={() => subrayar(true)}><StickyNote size={16} />{t('note')}</button>
+    </div>}
+
+    {(error || aviso || generando || clones.estado !== 'listo') && <div className="estado-voz" role="status">
+      {error ? <span className="fallo">{mensaje(error)}</span> : aviso ? aviso : generando ? t('voiceMaking') : clones.estado === 'error' ? mensaje(clones.error) : t('voicesConnecting')}
       {!vista && error && <button className="boton suave" onClick={() => { cerrar(); abrir(ficha) }}><ExternalLink size={16} />{t('open')}</button>}
-      {vista && !generando && clones.estado === 'error' && <button className="boton suave" onClick={() => { setError(null); buscarClones() }}>{t('voicesRetry')}</button>}
+      {vista && !aviso && !generando && clones.estado === 'error' && <button className="boton suave" onClick={() => { setError(null); buscarClones() }}>{t('voicesRetry')}</button>}
     </div>}
 
     {vista && <footer>

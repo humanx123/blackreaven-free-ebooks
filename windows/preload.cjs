@@ -9,7 +9,7 @@ const plugin = (nombre, metodos) => Object.fromEntries(metodos.map((m) => [m, as
 
 contextBridge.exposeInMainWorld('escritorio', {
   Libros: {
-    ...plugin('Libros', ['bajar', 'cancelar', 'escribir', 'borrar', 'abrir', 'leer', 'exportar', 'compartir', 'compartirVarios']),
+    ...plugin('Libros', ['bajar', 'cancelar', 'escribir', 'borrar', 'abrir', 'leer', 'guardarTexto', 'exportar', 'compartir', 'compartirVarios']),
     addListener: async (evento, fn) => {
       const oyente = (_e, datos) => fn(datos)
       ipcRenderer.on(evento, oyente)

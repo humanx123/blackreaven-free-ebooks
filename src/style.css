@@ -161,7 +161,24 @@ footer span { flex: 0 0 100%; }
 .lector > header select { max-width: 32vw; }
 .lector .icono { flex: none; }
 .lector .voz { max-width: 38vw; }
-.hoja { flex: 1; overflow-y: auto; padding: 28px var(--margen) 40px; line-height: 1.7; outline: 0; }
+.centro { flex: 1; min-height: 0; display: flex; }
+.lector .puesto { background: var(--acento); color: var(--sobre-acento); }
+.elegido { position: fixed; z-index: 3; transform: translateX(-50%); display: flex; border-radius: 10px; overflow: hidden; background: var(--acento); color: var(--sobre-acento); box-shadow: 0 4px 18px #0007; }
+.elegido button { display: flex; align-items: center; gap: 6px; padding: 10px 13px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.elegido button:hover { filter: brightness(.9); background: var(--acento); }
+.hoja mark { background: #ffd54a66; color: inherit; border-bottom: 2px solid #e0a800; }
+.notas { flex: none; width: 320px; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--linea); font-size: 14px; }
+.notas-titulo { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+.notas-titulo strong { flex: 1; }
+.notas-lista { flex: 1; overflow-y: auto; padding: 0 12px 16px; }
+.notas-lista > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; padding: 11px 0 11px 10px; border-top: 1px solid var(--linea); border-left: 3px solid transparent; }
+.notas-lista > .abierta { border-left-color: var(--acento); }
+.notas-lista small, .notas-lista .cita { grid-column: 1 / -1; }
+.notas-lista small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tenue); }
+.notas-lista small svg { margin-right: 5px; vertical-align: -2px; }
+.notas-lista .cita { text-align: left; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.notas-lista textarea { font: inherit; color: inherit; resize: vertical; padding: 8px 10px; background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; }
+.hoja { flex: 1; min-width: 0; overflow-y: auto; padding: 28px var(--margen) 40px; line-height: 1.7; outline: 0; }
 .hoja > div { max-width: 38em; margin: auto; }
 .hoja p { margin: 0 0 .9em; }
 .hoja h2 { margin: 1.3em 0 .7em; font-size: 1.3em; }
@@ -170,4 +187,5 @@ footer span { flex: 0 0 100%; }
 .hoja .activa { background: color-mix(in srgb, var(--acento) 30%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 30%, transparent); }
 .pasar { display: flex; justify-content: space-between; gap: 10px; margin-top: 2em; }
 .estado-voz { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 7px var(--margen); background: var(--panel-2); color: var(--tenue); font-size: 13.5px; }
-@media (max-width: 560px) { .lector footer .boton span { display: none; } .lector header strong { display: none; } .lector select { padding: 0 8px; } }
+@media (max-width: 720px) { .centro { position: relative; } .notas { position: absolute; inset: 0; width: auto; z-index: 2; } }
+@media (max-width: 560px) { .lector > header { gap: 5px; } .lector footer .boton span { display: none; } .lector header strong { display: none; } .lector select { padding: 0 8px; } }

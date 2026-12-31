@@ -123,6 +123,17 @@ async function copiarArchivos(archivos) {
     { windowsHide: true, env: { ...process.env, BLACKREAVEN_FILES: JSON.stringify(rutas) } })
 }
 
+/** Escribe en Descargas\Blackreaven sin pisar copias anteriores. */
+async function enDescargas(archivo, escribir) {
+  const carpeta = path.join(app.getPath('downloads'), 'Blackreaven')
+  await fsp.mkdir(carpeta, { recursive: true })
+  const { name, ext } = path.parse(archivo)
+  for (let n = 0; ; n++) {
+    const nombre = `${name}${n ? ` (${n})` : ''}${ext}`
+    try { await escribir(path.join(carpeta, nombre)); return { nombre } } catch (e) { if (e.code !== 'EEXIST') throw e }
+  }
+}
+
 plugin('Libros', {
   async bajar(datos) {
     if (activas.has(datos.id)) throw new Error('E_BUSY')
@@ -163,17 +174,11 @@ plugin('Libros', {
     if (!sePuedeAbrir(ruta) || await shell.openPath(ruta)) throw new Error('NO_COMPATIBLE_READER')
   },
   leer: async ({ archivo }) => fsp.readFile(await guardado(archivo)),
-  /** Copia a Descargas\Blackreaven sin pisar copias anteriores. */
   async exportar({ archivo }) {
     const ruta = await guardado(archivo)
-    const carpeta = path.join(app.getPath('downloads'), 'Blackreaven')
-    await fsp.mkdir(carpeta, { recursive: true })
-    const { name, ext } = path.parse(ruta)
-    for (let n = 0; ; n++) {
-      const nombre = `${name}${n ? ` (${n})` : ''}${ext}`
-      try { await fsp.copyFile(ruta, path.join(carpeta, nombre), fs.constants.COPYFILE_EXCL); return { nombre } } catch (e) { if (e.code !== 'EEXIST') throw e }
-    }
+    return enDescargas(path.basename(ruta), (final) => fsp.copyFile(ruta, final, fs.constants.COPYFILE_EXCL))
   },
+  guardarTexto: ({ nombre, texto }) => enDescargas(nombreSeguro(nombre, 'txt'), (final) => fsp.writeFile(final, `\ufeff${texto}`, { flag: 'wx' })),
   compartir: ({ archivo }) => copiarArchivos([archivo]),
   compartirVarios: ({ archivos }) => copiarArchivos(archivos),
 }, 'E_OPEN')
