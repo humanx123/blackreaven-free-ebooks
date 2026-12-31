@@ -4,7 +4,15 @@ A lightweight Android and Windows app and iPhone-friendly web app for searching 
 
 ## Project website
 
-[Blackreaven for free e-Books](https://humanx123.github.io/blackreaven-free-ebooks/) · setup guide, app screenshots, and English (default), Spanish, and Chinese language options.
+[Blackreaven for free e-Books](https://humanx123.github.io/blackreaven-free-ebooks/) · video tour, step-by-step Windows guide with screenshots, how the peer-to-peer catalogue works, and English (default), Spanish, and Chinese language options.
+
+## Windows app
+
+[![Watch the video tour](site/media/poster-en.webp)](https://humanx123.github.io/blackreaven-free-ebooks/#tour)
+
+| Read aloud | Highlights and notes | Peer-to-peer catalogue |
+|---|---|---|
+| ![Reader marking the sentence being read](site/media/escuchar-en.webp) | ![Notebook with highlights and a note](site/media/notas-en.webp) | ![Books found on the Blackreaven network](site/media/red-en.webp) |
 
 ## Brand assets / Recursos gráficos
 
@@ -29,13 +37,13 @@ Windows 10/11 (64-bit): get the [installer](https://github.com/humanx123/blackre
 
 ## Features
 
-- Search Library Genesis and Z-Library.
+- Search Project Gutenberg, Open Library, Library Genesis and Z-Library.
 - Filter by title, author, format, language, year, and publisher (the publisher filter narrows the results already found, ignoring case and accents).
 - Optional Tor routing through Orbot (per repository on Android; system VPN on iPhone). On Windows, each repository can go through Tor Browser (port 9150) or a local `tor` service (port 9050), which must be running.
 - iPhone web app (PWA) with local IndexedDB library and import from Files.
 - Save downloaded EPUB, PDF, MOBI, FB2, DJVU, AZW3, and other offered formats in private app storage.
 - Share downloaded books with any app (messaging, email, Drive…): one book from the search results or the library, or every book shown in the library at once.
-- Windows (trial): built-in reader for EPUB, MOBI, AZW3, FB2, PDF with text, TXT and HTML that reads aloud sentence by sentence with Windows voices or offline Kokoro voices (Spanish and English, 360 MB downloaded from Settings). Highlight text, add notes and bookmarks, and download the notebook of each book as TXT.
+- Windows: built-in reader for EPUB, MOBI, AZW3, FB2, PDF with text, TXT and HTML that reads aloud sentence by sentence with Windows voices or offline Kokoro voices (Spanish and English, 360 MB downloaded from Settings). Highlight text, add notes and bookmarks, and download the notebook of each book as TXT.
 - Windows (trial): **Blackreaven** catalogue, a peer-to-peer search over the books that other people running the app choose to share. It is off until you connect, nothing is shared until you select it, and downloads from LibGen or Z-Library cannot be shared. Public Nostr relays only introduce the computers ([Trystero](https://github.com/dmotz/trystero), MIT); searches and files go directly between them over WebRTC, so other people can see your IP address, and Tor is not used.
 - Export a file only when you choose to share/save it elsewhere.
 
