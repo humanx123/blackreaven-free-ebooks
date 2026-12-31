@@ -3,7 +3,7 @@
 // - Android: el archivo está en el almacenamiento privado de la app (plugin nativo Libros) y `ficha.archivo` es su ruta.
 // - Windows: igual que Android, con el proceso principal de Electron (windows/main.cjs).
 // - Web: el archivo está en IndexedDB («archivos»).
-import { nativo, plugin } from './repo/red.js'
+import { escritorio, nativo, plugin } from './repo/red.js'
 import { nombreArchivo, extSegura } from './util.js'
 
 export const Libros = plugin('Libros')
@@ -97,7 +97,19 @@ export async function guardarLibro(datos, blob) {
   await guardarFicha(ficha)
   return ficha
 }
-export const leerLibro = async (ficha) => (nativo() ? Libros.leer({ archivo: ficha.archivo }) : leerBytes(ficha.id))
+/** Bytes de un archivo del plugin Libros o Carpetas. En Android llega por trozos en base64. */
+export async function leerNativo(origen, { archivo, tamano }) {
+  if (escritorio) return origen.leer({ archivo })
+  const bytes = new Uint8Array(tamano)
+  for (let desde = 0; desde < tamano;) {
+    const trozo = atob((await origen.leer({ archivo, desde })).datos)
+    if (!trozo || desde + trozo.length > tamano) throw new Error('E_MISSING') // cambió desde que se listó
+    for (let i = 0; i < trozo.length; i++) bytes[desde + i] = trozo.charCodeAt(i)
+    desde += trozo.length
+  }
+  return bytes
+}
+export const leerLibro = async (ficha) => (nativo() ? leerNativo(Libros, ficha) : leerBytes(ficha.id))
 
 export function importarArchivo(file) {
   const punto = file.name.lastIndexOf('.')
@@ -114,7 +126,7 @@ export async function borrarLibro(ficha) {
 }
 
 const MIME = {
-  pdf: 'application/pdf', epub: 'application/epub+zip', mobi: 'application/x-mobipocket-ebook', azw3: 'application/vnd.amazon.ebook', fb2: 'application/x-fictionbook+xml',
+  pdf: 'application/pdf', epub: 'application/epub+zip', mobi: 'application/x-mobipocket-ebook', azw: 'application/vnd.amazon.ebook', azw3: 'application/vnd.amazon.ebook', fb2: 'application/x-fictionbook+xml',
   djvu: 'image/vnd.djvu', cbz: 'application/vnd.comicbook+zip', cbr: 'application/vnd.comicbook-rar', txt: 'text/plain', html: 'text/html', htm: 'text/html',
 }
 const mime = (f) => MIME[f.extension] || 'application/octet-stream'

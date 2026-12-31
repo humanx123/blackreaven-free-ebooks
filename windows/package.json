@@ -1,7 +1,7 @@
 {
   "name": "blackreaven-windows",
   "productName": "Blackreaven",
-  "version": "1.5.0",
+  "version": "1.8.0",
   "description": "Blackreaven for free e-Books",
   "author": "xHumanx",
   "private": true,
@@ -20,7 +20,7 @@
   "build": {
     "appId": "io.github.humanx123.blackreavenebooks",
     "directories": { "output": "release" },
-    "files": ["main.cjs", "preload.cjs", "archivos.cjs", "kokoro.cjs", "fonetica.cjs", { "from": "../dist", "to": "dist" }],
+    "files": ["main.cjs", "preload.cjs", "archivos.cjs", "kokoro.cjs", { "from": "../dist", "to": "dist" }],
     "asarUnpack": ["node_modules/sherpa-onnx-win-x64/**"],
     "npmRebuild": false,
     "electronLanguages": ["en-US", "es", "es-419", "zh-CN"],

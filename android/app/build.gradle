@@ -3,6 +3,15 @@ apply plugin: 'com.android.application'
 // package.json is the single place that holds the version number.
 def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
 
+// Engine of the Kokoro voices (Apache-2.0). It is not in Maven: downloaded once and checked.
+def sherpa = file('libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar')
+def sha256 = { f -> java.security.MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString() }
+if (!sherpa.exists()) {
+    sherpa.parentFile.mkdirs()
+    new URL("https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/${sherpa.name}").withInputStream { i -> sherpa.withOutputStream { it << i } }
+}
+if (sha256(sherpa) != '0a8a733aeec4da28f0a22375606ee1c7d8b9c7125babd707a9a0d4e3a3975087') { sherpa.delete(); throw new GradleException("${sherpa.name}: unexpected SHA-256") }
+
 android {
     namespace "io.github.humanx123.blackreavenebooks"
     compileSdk rootProject.ext.compileSdkVersion
@@ -10,8 +19,9 @@ android {
         applicationId "io.github.humanx123.blackreavenebooks"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 7
+        versionCode 10
         versionName appVersion
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -32,6 +42,7 @@ android {
             }
         }
     }
+    packagingOptions { jniLibs { useLegacyPackaging true } } // compressed: the voice engine would add 75 MB to the APK
     buildTypes {
         release {
             signingConfig signingConfigs.release
@@ -48,6 +59,7 @@ repositories {
 }
 
 dependencies {
+    implementation files(sherpa)
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"

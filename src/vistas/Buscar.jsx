@@ -84,7 +84,7 @@ export default function Buscar(p) {
     <div className="fuentes" role="group" aria-label={t('sources')}>
       {fuentes.map((id) => <button key={id} className={fuente === id ? 'activa' : ''} aria-pressed={fuente === id} onClick={() => elegirFuente(id)}>{t(NOMBRE_FUENTE[id])}</button>)}
     </div>
-    {red && <Red t={t} mensaje={mensaje} libros={p.libros} />}
+    {red && <Red t={t} mensaje={mensaje} libros={p.libros} ir={p.ir} />}
     <form className="buscador" onSubmit={(e) => { e.preventDefault(); buscar() }}>
       <Search size={19} />
       <input type="search" enterKeyHint="search" autoCapitalize="none" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('placeholder')} aria-label={t('placeholder')} />

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Download, Volume2 } from 'lucide-react'
 import { Libros } from '../almacen.js'
-import { Kokoro, decir } from '../voz.js'
+import { escritorio } from '../repo/red.js'
+import { Kokoro, decir, vocesKokoro } from '../voz.js'
 
 const MUESTRA = { e: 'Hola, así sonarán tus libros con esta voz.', a: 'Hello, this is how your books will sound with this voice.' } // Kokoro: cada voz habla un idioma
 
@@ -29,10 +30,10 @@ export default function Voces({ t, mensaje, setAviso }) {
   const [estado, setEstado] = useState(null)
   const [voces, setVoces] = useState([])
   const [parte, setParte] = useState(0)
-  const mirar = async () => { setVoces(await Kokoro.voces()); setEstado(await Kokoro.estado()) }
+  const mirar = async () => { setVoces(await vocesKokoro()); setEstado(await Kokoro.estado()) }
   useEffect(() => {
     Kokoro.estado().then((e) => (e.bajando ? instalar(e) : mirar())).catch(() => {})
-    const oyente = Libros.addListener('progreso', ({ id, recibido, total }) => {
+    const oyente = (escritorio ? Libros : Kokoro).addListener('progreso', ({ id, recibido, total }) => {
       if (id === 'kokoro') setParte(recibido / total)
     })
     return () => { oyente.then((o) => o.remove()) }

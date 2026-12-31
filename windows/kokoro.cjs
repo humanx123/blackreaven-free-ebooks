@@ -3,7 +3,6 @@ const { createHash } = require('node:crypto')
 const { createReadStream } = require('node:fs')
 const fs = require('node:fs/promises')
 const path = require('node:path')
-const { fonemas } = require('./fonetica.cjs')
 
 const ORIGEN = 'https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0/resolve/8da34122463e59320677a45b8b86ff182ba07c82'
 const ARCHIVOS = [ // nombre, bytes, sha256
@@ -45,15 +44,11 @@ module.exports = ({ carpeta, descargar }) => {
     return motor
   }
 
-  async function sintetizar({ voz, texto }) {
+  async function sintetizar({ voz, texto, fonemas }) {
     const elegida = VOCES.find(([id]) => id === voz)
     if (!elegida || !(await instalado())) throw new Error('E_KOKORO_MISSING')
     const opciones = { sid: elegida[2], speed: 1 }
-    if (voz.startsWith('e')) {
-      const f = fonemas(texto)
-      if (!/\p{L}/u.test(f)) return wav([], 24000)
-      opciones.phonemeCodepoints = [[...f].map((c) => c.codePointAt(0))]
-    }
+    if (fonemas) opciones.phonemeCodepoints = [[...fonemas].map((c) => c.codePointAt(0))] // español: src/fonetica.js
     const { samples, sampleRate } = await (await cargar()).generateAsync({ text: texto, enableExternalBuffer: false, generationConfig: opciones })
     return wav(samples, sampleRate)
   }
@@ -95,8 +90,8 @@ module.exports = ({ carpeta, descargar }) => {
     cancelar() { bajando?.ctl.abort('usuario') },
     async quitar() { motor = null; await fs.rm(carpeta(), { recursive: true, force: true }) },
     /** De uno en uno. Al saltar de página solo interesan las últimas frases pedidas: las viejas se descartan. */
-    hablar: ({ voz, texto }) => new Promise((ok, mal) => {
-      cola.push({ datos: { voz: String(voz), texto: String(texto).slice(0, 4000) }, ok, mal })
+    hablar: ({ voz, texto, fonemas }) => new Promise((ok, mal) => {
+      cola.push({ datos: { voz: String(voz), texto: String(texto).slice(0, 4000), fonemas: String(fonemas || '').slice(0, 8000) }, ok, mal })
       while (cola.length > 3) cola.shift().mal(new Error('E_CANCELLED'))
       atender()
     }),

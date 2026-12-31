@@ -1,4 +1,4 @@
-// Expone a la interfaz los mismos plugins que la app Android (Libros, OpenFile, TorHttp) y, solo en Windows, Kokoro.
+// Expone a la interfaz los mismos plugins que la app Android (Libros, OpenFile, TorHttp) y, solo en Windows, Kokoro y Carpetas.
 const { contextBridge, ipcRenderer } = require('electron')
 
 const plugin = (nombre, metodos) => Object.fromEntries(metodos.map((m) => [m, async (datos) => {
@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('escritorio', {
       return { remove: () => { ipcRenderer.off(evento, oyente) } }
     },
   },
+  Carpetas: plugin('Carpetas', ['estado', 'elegir', 'restaurar', 'listar', 'leer']),
   OpenFile: plugin('OpenFile', ['abrirEnlace', 'abrirBilletera']),
   TorHttp: plugin('TorHttp', ['estado', 'iniciar', 'instalar', 'pedir']),
   Kokoro: plugin('Kokoro', ['estado', 'instalar', 'cancelar', 'quitar', 'voces', 'hablar']),

@@ -18,7 +18,7 @@ const Lector = lazy(() => import('./vistas/Lector.jsx'))
 const OpenFile = plugin('OpenFile')
 const IOS_WEB = !nativo() && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
 const TABS = ['buscar', 'biblioteca', 'ajustes']
-const FUENTES = [...(escritorio ? ['blackreaven'] : []), 'gutenberg', 'openlibrary', ...(nativo() ? ['libgen', 'zlib'] : [])]
+const FUENTES = [...(nativo() ? ['blackreaven'] : []), 'gutenberg', 'openlibrary', ...(nativo() ? ['libgen', 'zlib'] : [])]
 const BUSCADORES = { blackreaven: buscarBlackreaven, gutenberg: buscarGutenberg, openlibrary: buscarOpenLibrary, libgen: buscarLibgen, zlib: buscarZlib }
 const parametro = (k) => new URLSearchParams(location.search).get(k)
 
@@ -85,7 +85,7 @@ function App() {
     return () => { clearInterval(reloj); document.removeEventListener('visibilitychange', mirar) }
   }, [torPedido, tab])
 
-  useEffect(() => { if (escritorio) reconectar() }, [])
+  useEffect(() => { if (nativo()) reconectar() }, [])
 
   useEffect(() => {
     if (!aviso) return undefined
@@ -184,7 +184,7 @@ function App() {
     }
   }
   const abrir = conLibro(abrirLibro)
-  const leer = (ficha) => (escritorio && seLee(ficha) ? () => setLeyendo(ficha) : null)
+  const leer = (ficha) => (nativo() && seLee(ficha) ? () => setLeyendo(ficha) : null)
   const exportar = conLibro(exportarLibro, nativo() ? 'savedDownloads' : '')
   const compartir = conLibro(compartirLibro, escritorio ? 'shareCopied' : '')
   const compartirTodos = conLibro(compartirLibros, escritorio ? 'shareCopied' : '')
@@ -225,7 +225,7 @@ function App() {
       {tab === 'ajustes' && <Ajustes {...comun} {...{ tor, torPrefs, cambiarTor, abrirOrbot, iosWeb: IOS_WEB, OpenFile }} />}
     </main>
 
-    <footer><BookOpen size={14} />{t('localFiles')} · {t('noAI')}<span>Made by xHumanx &amp; AI · Hecho xHumanx &amp; IA</span></footer>
+    <footer><BookOpen size={14} />{t('localFiles')} · {t(nativo() ? 'optionalAI' : 'noAI')}<span>Made by xHumanx &amp; AI · Hecho xHumanx &amp; IA</span></footer>
     {aviso && <div className="aviso" role="status">{aviso}</div>}
   </div>
 }

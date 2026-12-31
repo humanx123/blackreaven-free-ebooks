@@ -10,6 +10,7 @@ import { guardarPref, leerPref } from './prefs.js'
 export const escritorio = globalThis.escritorio
 export const plugin = (nombre) => escritorio?.[nombre] ?? registerPlugin(nombre)
 export const TorHttp = plugin('TorHttp')
+export const Carpetas = plugin('Carpetas')
 export const nativo = () => !!escritorio || Capacitor.isNativePlatform()
 export const UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
 
