@@ -1,12 +1,12 @@
 // Biblioteca local.
 // - Los datos de cada libro viven en IndexedDB («fichas») y se listan sin cargar los archivos.
 // - Android: el archivo está en el almacenamiento privado de la app (plugin nativo Libros) y `ficha.archivo` es su ruta.
+// - Windows: igual que Android, con el proceso principal de Electron (windows/main.cjs).
 // - Web: el archivo está en IndexedDB («archivos»).
-import { registerPlugin } from '@capacitor/core'
-import { nativo } from './repo/red.js'
+import { nativo, plugin } from './repo/red.js'
 import { nombreArchivo, extSegura } from './util.js'
 
-export const Libros = registerPlugin('Libros')
+export const Libros = plugin('Libros')
 const TROZO = 3 * 256 * 1024 // múltiplo de 3: cada trozo base64 se puede decodificar por separado
 let _db
 

@@ -1,5 +1,6 @@
 node_modules/
 dist/
+windows/release/
 android/.gradle/
 android/local.properties
 android/app/build/
