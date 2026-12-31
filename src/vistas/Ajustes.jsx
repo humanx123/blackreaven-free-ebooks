@@ -6,6 +6,7 @@ import { versionMayor } from '../util.js'
 import { BILLETERAS, ONION_BROWSER_URL, ORBOT_IOS_URL, READIFY_CODE, READIFY_URL, RELEASES_API, USDC_CONTRACT } from '../enlaces.js'
 
 const VERSION = __APP_VERSION__
+const Carpetas = lazy(() => import('./Carpetas.jsx'))
 const Voces = lazy(() => import('./Voces.jsx'))
 
 function Tor({ t, tor, torPrefs, cambiarTor, abrirOrbot, setAviso }) {
@@ -106,7 +107,7 @@ export default function Ajustes(p) {
     <div className="titulo"><h1>{t('settings')}</h1></div>
     {iosWeb ? <TorIos {...p} /> : <Tor {...p} />}
     <CuentaZ {...p} />
-    {escritorio && <Suspense><Voces {...p} /></Suspense>}
+    {escritorio && <Suspense><Carpetas {...p} /><Voces {...p} /></Suspense>}
     <Actualizar {...p} />
     <div className="tarjeta">
       <h2>{t('readifyTitle')}</h2>

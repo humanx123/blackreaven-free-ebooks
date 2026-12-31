@@ -1,5 +1,5 @@
 // App de Windows: muestra la misma interfaz (dist/) y sustituye los plugins Java de Android.
-const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell } = require('electron')
+const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, session, shell } = require('electron')
 const { execFile } = require('node:child_process')
 const fs = require('node:fs')
 const fsp = require('node:fs/promises')
@@ -7,7 +7,7 @@ const { connect } = require('node:net')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 const { promisify } = require('node:util')
-const { comprobarLibro, idSeguro, nombreSeguro, rutaDentro, sePuedeAbrir } = require('./archivos.cjs')
+const { comprobarLibro, idSeguro, listarCarpeta, nombreSeguro, seSolapan, rutaDentro, sePuedeAbrir } = require('./archivos.cjs')
 const kokoro = require('./kokoro.cjs')
 
 const DIST = app.isPackaged ? path.join(__dirname, 'dist') : path.join(__dirname, '..', 'dist')
@@ -122,9 +122,40 @@ async function copiarArchivos(archivos) {
     { windowsHide: true, env: { ...process.env, BLACKREAVEN_FILES: JSON.stringify(rutas) } })
 }
 
-/** Escribe en Descargas\Blackreaven sin pisar copias anteriores. */
+// ------------------------------------------------------------ carpetas elegidas por la persona
+const ajusteCarpetas = () => path.join(app.getPath('userData'), 'carpetas.json')
+/** descargas: copias y cuadernos TXT. compartida: lo que sale a la red Blackreaven ('' = ninguna). */
+function carpetas() {
+  let guardadas = {}
+  try { guardadas = JSON.parse(fs.readFileSync(ajusteCarpetas(), 'utf8')) } catch { /* sin ajustes todavía */ }
+  return { descargas: guardadas.descargas || path.join(app.getPath('downloads'), 'Blackreaven'), compartida: guardadas.compartida || '' }
+}
+async function guardarCarpeta(cual, ruta) {
+  if (!['descargas', 'compartida'].includes(cual)) throw new Error('E_FOLDER')
+  const nuevas = { ...carpetas(), [cual]: ruta }
+  if (!ruta) nuevas[cual] = cual === 'descargas' ? path.join(app.getPath('downloads'), 'Blackreaven') : ''
+  const { descargas, compartida } = nuevas
+  // En la de descargas hay notas personales; y compartir el disco o el perfil entero nunca es lo que se quiere.
+  if (compartida && (seSolapan(compartida, descargas) || seSolapan(compartida, app.getPath('userData')) || compartida === path.parse(compartida).root)) throw new Error('E_FOLDER')
+  await fsp.writeFile(ajusteCarpetas(), JSON.stringify(nuevas))
+  return nuevas
+}
+const compartida = () => { const c = carpetas().compartida; if (!c) throw new Error('E_MISSING'); return c }
+
+plugin('Carpetas', {
+  estado: () => carpetas(),
+  async elegir({ cual }) {
+    const r = await dialog.showOpenDialog(ventana, { properties: ['openDirectory', 'createDirectory'], defaultPath: carpetas()[cual] || app.getPath('documents') })
+    return r.canceled ? carpetas() : guardarCarpeta(cual, r.filePaths[0])
+  },
+  restaurar: ({ cual }) => guardarCarpeta(cual, ''),
+  listar: ({ excluidos = [] }) => (carpetas().compartida ? listarCarpeta(compartida(), excluidos.map((a) => rutaDentro(base(), a))) : []),
+  leer: ({ archivo }) => fsp.readFile(rutaDentro(compartida(), archivo)),
+}, 'E_OPEN')
+
+/** Escribe en la carpeta de descargas sin pisar copias anteriores. */
 async function enDescargas(archivo, escribir) {
-  const carpeta = path.join(app.getPath('downloads'), 'Blackreaven')
+  const carpeta = carpetas().descargas
   await fsp.mkdir(carpeta, { recursive: true })
   const { name, ext } = path.parse(archivo)
   for (let n = 0; ; n++) {

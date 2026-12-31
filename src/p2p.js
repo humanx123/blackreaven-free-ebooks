@@ -1,6 +1,7 @@
 // Catálogo «Blackreaven»: busca en lo que comparten otras copias de la app y baja el libro directamente de ellas (WebRTC con Trystero).
 // Sin servidor propio: relays públicos de Nostr presentan a los equipos; ni las búsquedas ni los libros pasan por ellos.
 import { esIdioma } from './repo/libros.js'
+import { escritorio } from './repo/red.js'
 import { guardarPref, leerPref } from './repo/prefs.js'
 import { leerLibro, listarLibros } from './almacen.js'
 import { ordenarLibros, tamanoTexto } from './util.js'
@@ -11,7 +12,8 @@ const MAX_POR_PERSONA = 30
 const cabe = (l) => FORMATOS.has(l.extension) && l.bytes > 0 && l.bytes <= TOPE
 
 /** A una red abierta no sale lo bajado de LibGen o Z-Library: suele tener derechos de autor. */
-export const sePuedeCompartir = (f) => !['libgen', 'zlib'].includes(f.origen) && cabe({ extension: f.extension, bytes: f.tamano })
+const VETADOS = ['libgen', 'zlib']
+export const sePuedeCompartir = (f) => !VETADOS.includes(f.origen) && cabe({ extension: f.extension, bytes: f.tamano })
 
 const corto = (v, n) => (typeof v === 'string' ? v.slice(0, n).trim() : '')
 /** Lo que responde un desconocido no es de fiar: se queda solo con lo que entendemos. */
@@ -50,7 +52,24 @@ const envios = new Map() // ticket → { userId, ctl }
 
 export const compartidos = () => leerPref('red.compartidos', [])
 export const compartir = (id, si) => guardarPref('red.compartidos', [...compartidos().filter((x) => x !== id), ...(si ? [id] : [])])
-const misLibros = async () => { const ids = new Set(compartidos()); return (await listarLibros()).filter((l) => ids.has(l.id) && sePuedeCompartir(l)) }
+export const compartirVarios = (nuevos) => guardarPref('red.compartidos', [...new Set([...compartidos(), ...nuevos])])
+/** Lo que hay en la carpeta compartida, salvo las copias de libros que no pueden salir a la red. */
+export async function deCarpeta() {
+  const libros = await listarLibros()
+  const excluidos = libros.filter((l) => VETADOS.includes(l.origen) && l.archivo).map((l) => l.archivo)
+  return (await escritorio?.Carpetas.listar({ excluidos }) || []).filter(sePuedeCompartir).map((l) => ({ ...l, deCarpeta: true }))
+}
+let mios = null // { hasta, lista }: cada búsqueda ajena no vuelve a recorrer el disco
+export const olvidarMios = () => { mios = null }
+function misLibros() {
+  if (!mios || mios.hasta < Date.now()) {
+    const lista = listarLibros().then(async (libros) => [...libros.filter(sePuedeCompartir), ...await deCarpeta().catch(() => [])])
+    lista.catch(olvidarMios)
+    mios = { hasta: Date.now() + 15000, lista }
+  }
+  return mios.lista.then((l) => { const ids = new Set(compartidos()); return l.filter((f) => f.deCarpeta || ids.has(f.id)) })
+}
+const leerMio = (f) => (f.deCarpeta ? escritorio.Carpetas.leer({ archivo: f.archivo }) : leerLibro(f))
 
 export const reconectar = () => { if (leerPref('red.activa', false)) conectar() }
 
@@ -77,7 +96,7 @@ export async function conectar() {
     if (error && !estado.gente) poner({ error })
   })
 
-  // Quien comparte: solo sale lo marcado.
+  // Quien comparte: solo sale lo marcado y lo que hay en la carpeta compartida.
   canal.buscar.onRequest(async (consulta) => responder(await misLibros(), consulta))
   canal.pedir.onRequest(async (datos, { userId }) => {
     const { rid, ticket } = datos || {}
@@ -86,7 +105,7 @@ export async function conectar() {
     if (typeof ticket !== 'string' || envios.has(ticket) || envios.size >= 4 || [...envios.values()].filter((e) => e.userId === userId).length >= 2) return 'E_PEER_BUSY'
     const ctl = new AbortController()
     envios.set(ticket, { userId, ctl })
-    leerLibro(ficha).then((bytes) => canal.libro.send(bytes, { target: userId, metadata: { ticket }, signal: ctl.signal }))
+    leerMio(ficha).then((bytes) => canal.libro.send(bytes, { target: userId, metadata: { ticket }, signal: ctl.signal }))
       .catch(() => {}) // quien recibe ve el corte por su lado
       .finally(() => envios.delete(ticket))
     return ''
