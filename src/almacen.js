@@ -83,21 +83,28 @@ export async function migrarANativo() {
 export async function registrarDescarga(libro, { archivo, tamano }) {
   const ficha = {
     id: libro.id, titulo: libro.titulo, autor: libro.autor || '', extension: extSegura(libro.extension), tamano, archivo, saved: Date.now(), origen: libro.fuente,
+    idioma: libro.idioma || '', anio: libro.anio || '', editorial: libro.editorial || '',
   }
   await guardarFicha(ficha)
   return ficha
 }
 
-export async function importarArchivo(file) {
-  const punto = file.name.lastIndexOf('.')
-  const ficha = {
-    id: `import-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, titulo: punto > 0 ? file.name.slice(0, punto) : file.name, autor: '',
-    extension: extSegura(punto > 0 ? file.name.slice(punto + 1) : ''), tamano: file.size, saved: Date.now(), origen: 'import',
-  }
-  if (nativo()) ficha.archivo = await escribirNativo(ficha, file)
-  else { const bytes = await file.arrayBuffer(); await op('archivos', 'readwrite', (s) => s.put(bytes, ficha.id)) }
+/** Guarda en la biblioteca un libro que ya está en memoria: { id, titulo, autor, extension, origen }. */
+export async function guardarLibro(datos, blob) {
+  const ficha = { ...datos, extension: extSegura(datos.extension), tamano: blob.size, saved: Date.now() }
+  if (nativo()) ficha.archivo = await escribirNativo(ficha, blob)
+  else { const bytes = await blob.arrayBuffer(); await op('archivos', 'readwrite', (s) => s.put(bytes, ficha.id)) }
   await guardarFicha(ficha)
   return ficha
+}
+export const leerLibro = async (ficha) => (nativo() ? Libros.leer({ archivo: ficha.archivo }) : leerBytes(ficha.id))
+
+export function importarArchivo(file) {
+  const punto = file.name.lastIndexOf('.')
+  return guardarLibro({
+    id: `import-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, titulo: punto > 0 ? file.name.slice(0, punto) : file.name, autor: '',
+    extension: punto > 0 ? file.name.slice(punto + 1) : '', origen: 'import',
+  }, file)
 }
 
 export async function borrarLibro(ficha) {

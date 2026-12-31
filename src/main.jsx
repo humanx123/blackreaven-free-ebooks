@@ -4,12 +4,13 @@ import { BookOpen, Library, Search, Settings, Shield } from 'lucide-react'
 import { buscarGutenberg, buscarLibgen, buscarOpenLibrary, buscarZlib, enlaceLibro, formatosArchive } from './repo/libros.js'
 import { UA, escritorio, estadoTor, guardarTor, nativo, plugin, preferenciasTor, torPara, TorHttp } from './repo/red.js'
 import { guardarPref, leerPref } from './repo/prefs.js'
-import { Libros, abrirLibro, borrarLibro, compartirLibro, compartirLibros, exportarLibro, importarArchivo, listarLibros, migrarANativo, registrarDescarga } from './almacen.js'
+import { Libros, abrirLibro, borrarLibro, compartirLibro, compartirLibros, exportarLibro, guardarLibro, importarArchivo, listarLibros, migrarANativo, registrarDescarga } from './almacen.js'
 import { nombreArchivo } from './util.js'
 import { STR, STR_WINDOWS } from './textos.js'
 import Buscar from './vistas/Buscar.jsx'
 import Biblioteca from './vistas/Biblioteca.jsx'
 import Ajustes from './vistas/Ajustes.jsx'
+import { bajarDeRed, buscarBlackreaven, cancelarDeRed, reconectar } from './p2p.js'
 import { seLee } from './lectura.js'
 import './style.css'
 
@@ -17,8 +18,8 @@ const Lector = lazy(() => import('./vistas/Lector.jsx'))
 const OpenFile = plugin('OpenFile')
 const IOS_WEB = !nativo() && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
 const TABS = ['buscar', 'biblioteca', 'ajustes']
-const FUENTES = nativo() ? ['gutenberg', 'openlibrary', 'libgen', 'zlib'] : ['gutenberg', 'openlibrary']
-const BUSCADORES = { gutenberg: buscarGutenberg, openlibrary: buscarOpenLibrary, libgen: buscarLibgen, zlib: buscarZlib }
+const FUENTES = [...(escritorio ? ['blackreaven'] : []), 'gutenberg', 'openlibrary', ...(nativo() ? ['libgen', 'zlib'] : [])]
+const BUSCADORES = { blackreaven: buscarBlackreaven, gutenberg: buscarGutenberg, openlibrary: buscarOpenLibrary, libgen: buscarLibgen, zlib: buscarZlib }
 const parametro = (k) => new URLSearchParams(location.search).get(k)
 
 function idiomaInicial() {
@@ -83,6 +84,8 @@ function App() {
     document.addEventListener('visibilitychange', mirar)
     return () => { clearInterval(reloj); document.removeEventListener('visibilitychange', mirar) }
   }, [torPedido, tab])
+
+  useEffect(() => { if (escritorio) reconectar() }, [])
 
   useEffect(() => {
     if (!aviso) return undefined
@@ -158,9 +161,14 @@ function App() {
     const poner = (d) => setDescargas((x) => ({ ...x, [id]: d }))
     poner({ estado: 'bajando', recibido: 0, total: 0 })
     try {
-      const { url, fuente: via } = await enlaceLibro(libro)
-      const r = await Libros.bajar({ id, url, ...nombreArchivo(libro), tor: torPara(via), cabeceras: { 'User-Agent': UA, Accept: '*/*' } })
-      await registrarDescarga(libro, r)
+      if (libro.fuente === 'blackreaven') {
+        const bytes = await bajarDeRed(libro, (recibido, total) => poner({ estado: 'bajando', recibido, total }))
+        await guardarLibro({ id, titulo: libro.titulo, autor: libro.autor, extension: libro.extension, idioma: libro.idioma, anio: libro.anio, editorial: libro.editorial, origen: 'blackreaven' }, new Blob([bytes]))
+      } else {
+        const { url, fuente: via } = await enlaceLibro(libro)
+        const r = await Libros.bajar({ id, url, ...nombreArchivo(libro), tor: torPara(via), cabeceras: { 'User-Agent': UA, Accept: '*/*' } })
+        await registrarDescarga(libro, r)
+      }
       await recargar()
       poner(undefined)
       setAviso(t('saved'))
@@ -168,7 +176,7 @@ function App() {
       poner(/E_CANCELLED/.test(e?.message) ? undefined : { estado: 'error', error: e })
     }
   }
-  const cancelar = (id) => Libros.cancelar({ id }).catch(() => {})
+  const cancelar = (id) => (id.startsWith('br-') ? cancelarDeRed(id) : Libros.cancelar({ id }).catch(() => {}))
   const conLibro = (accion, bien) => async (ficha) => {
     try { await accion(ficha); setSinLector(''); if (bien) setAviso(t(bien)) } catch (e) {
       if (String(e?.message).includes('NO_COMPATIBLE_READER')) setSinLector(ficha.id)
@@ -211,7 +219,7 @@ function App() {
     </nav>
 
     <main>
-      {tab === 'buscar' && <Buscar {...comun} {...{ fuentes: FUENTES, fuente, elegirFuente, q, setQ, filtros, setFiltros, busqueda, buscar, recientes, formatos, verFormatos, guardados, descargas, descargar, cancelar, sinPortadas: torPara(fuente) }}
+      {tab === 'buscar' && <Buscar {...comun} {...{ fuentes: FUENTES, fuente, elegirFuente, q, setQ, filtros, setFiltros, busqueda, buscar, recientes, formatos, verFormatos, libros, guardados, descargas, descargar, cancelar, sinPortadas: torPara(fuente) }}
         olvidar={() => { setRecientes([]); guardarPref('recientes', []) }} />}
       {tab === 'biblioteca' && <Biblioteca {...comun} {...{ libros, exportar, compartir, compartirTodos, borrar, importar }} />}
       {tab === 'ajustes' && <Ajustes {...comun} {...{ tor, torPrefs, cambiarTor, abrirOrbot, iosWeb: IOS_WEB, OpenFile }} />}

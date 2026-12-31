@@ -81,6 +81,8 @@ export async function buscarLibgen(q, { modo = 'todo', temas = ['libros'], pagin
 // Catálogos abiertos: libros de dominio público o de acceso libre
 // ---------------------------------------------------------------------------
 const IDIOMA_OL = { es: 'spa', en: 'eng', pt: 'por', fr: 'fre', de: 'ger', it: 'ita', ru: 'rus', zh: 'chi', ca: 'cat' }
+/** ¿`texto` («Spanish», «Español», «spa»…) nombra el idioma `codigo`? */
+export const esIdioma = (codigo, texto) => { const x = String(texto || '').toLowerCase(); return x === IDIOMA_OL[codigo] || (VARIANTES[codigo] || []).some((v) => x.includes(v)) }
 
 /** Project Gutenberg (catálogo OPDS oficial). Cada resultado trae sus formatos en `opciones`. */
 export async function buscarGutenberg(q, { modo = 'todo', idioma = '', pagina = 1 } = {}) {
